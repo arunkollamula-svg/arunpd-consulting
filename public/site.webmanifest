@@ -1,0 +1,8 @@
+{
+  "name": "ArunPD — Applied AI & Sovereign Cloud Engineering",
+  "short_name": "ArunPD",
+  "icons": [{ "src": "/favicon.svg", "sizes": "any", "type": "image/svg+xml" }],
+  "theme_color": "#07080c",
+  "background_color": "#07080c",
+  "display": "standalone"
+}

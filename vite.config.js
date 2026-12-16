@@ -1,28 +1,19 @@
-import { defineConfig } from 'vite';
-import react from '@vitejs/plugin-react';
-import path from 'path';
+import { defineConfig } from 'vite'
+import react from '@vitejs/plugin-react'
+import tailwindcss from '@tailwindcss/vite'
 
-// https://vite.dev/config/
 export default defineConfig({
-  plugins: [react()],
-  resolve: {
-    alias: {
-      '@': path.resolve(__dirname, './src'),
-    },
-  },
+  plugins: [react(), tailwindcss()],
   build: {
-    target: 'es2020',
+    target: 'es2022',
     cssCodeSplit: true,
-    sourcemap: false,
     rollupOptions: {
       output: {
-        // Code splitting: keep heavy 3D libs in their own chunk for faster initial load.
-        manualChunks: {
-          three: ['three', '@react-three/fiber', '@react-three/drei'],
-          motion: ['framer-motion'],
-          vendor: ['react', 'react-dom', 'react-router-dom'],
+        manualChunks(id) {
+          if (id.includes('node_modules/framer-motion') || id.includes('node_modules/motion-')) return 'motion'
+          if (id.includes('node_modules/react') || id.includes('node_modules/scheduler')) return 'react'
         },
       },
     },
   },
-});
+})

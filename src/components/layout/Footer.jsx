@@ -1,109 +1,92 @@
-import { Link } from 'react-router-dom';
-import { Linkedin, Github, Twitter, Mail, Phone, MessageCircle } from 'lucide-react';
-import { NAV_LINKS, SERVICES, CONTACT } from '@/data/content';
+import { Link } from 'react-router'
+import { Mail, Phone } from 'lucide-react'
+import { site } from '../../config/site'
+import Container from '../ui/Container'
+import Logo from './Logo'
+import { LinkedInIcon, WhatsAppIcon } from '../icons/Brand'
 
-const social = [
-  { icon: Linkedin, href: 'https://www.linkedin.com/in/arunmca1/', label: 'LinkedIn' },
-  { icon: Github, href: 'https://github.com', label: 'GitHub' },
-  { icon: Twitter, href: 'https://twitter.com', label: 'Twitter' },
-];
+const columns = [
+  {
+    title: 'AI Services',
+    links: [
+      ['Applied AI & ML', '/#ai-services'],
+      ['Agentic AI & Agents', '/#agentic'],
+      ['Generative AI & RAG', '/#genai'],
+      ['Sovereign AI', '/#sovereign-ai'],
+    ],
+  },
+  {
+    title: 'Cloud & FinTech',
+    links: [
+      ['Cloud Architecture', '/#cloud'],
+      ['Cloud Migration', '/#cloud'],
+      ['Sovereign Cloud', '/#cloud'],
+      ['FinTech & Payments', '/#fintech'],
+    ],
+  },
+  {
+    title: 'Explore',
+    links: [
+      ['Projects', '/projects'],
+      ['Experience', '/#experience'],
+      ['Engagement Process', '/#process'],
+      ['Contact', '/contact'],
+    ],
+  },
+]
 
 export default function Footer() {
-  const year = new Date().getFullYear();
+  const { contact, person } = site
   return (
-    <footer className="relative mt-24 border-t border-token bg-[var(--bg-elev)]">
-      <div className="container-px py-16">
-        <div className="grid gap-12 md:grid-cols-2 lg:grid-cols-12">
-          {/* Brand */}
-          <div className="lg:col-span-4">
-            <div className="flex items-center gap-2.5">
-              <span className="grid h-9 w-9 place-items-center rounded-xl bg-brand-gradient text-white">
-                <span className="font-display text-lg font-bold">A</span>
-              </span>
-              <span className="font-display text-lg font-bold">Arun P Divakaran</span>
-            </div>
-            <p className="mt-4 max-w-sm text-sm text-muted">
-              Helping startups, enterprises, and governments scale through Cloud, AI, and modern
-              technology. 15+ years of enterprise consulting experience.
+    <footer className="relative border-t border-white/[0.06] bg-ink-950">
+      <Container className="py-16">
+        <div className="grid gap-12 lg:grid-cols-[1.4fr_2fr]">
+          <div>
+            <Logo />
+            <p className="mt-5 max-w-sm text-[0.94rem] leading-relaxed text-fg-muted">
+              Designing, building and deploying intelligent AI systems and secure cloud infrastructure for enterprises,
+              financial institutions and governments.
             </p>
             <div className="mt-6 flex gap-2">
-              {social.map(({ icon: Icon, href, label }) => (
+              {[
+                { href: contact.linkedin, label: 'LinkedIn', Icon: LinkedInIcon },
+                { href: contact.whatsapp, label: 'WhatsApp', Icon: WhatsAppIcon },
+                { href: `mailto:${contact.email}`, label: 'Email', Icon: Mail },
+                { href: contact.phoneHref, label: 'Phone', Icon: Phone },
+              ].map(({ href, label, Icon }) => (
                 <a
                   key={label}
                   href={href}
-                  target="_blank"
-                  rel="noopener noreferrer"
                   aria-label={label}
-                  className="grid h-10 w-10 place-items-center rounded-xl border border-token transition-colors hover:border-cyan-500/60 hover:text-cyan-500"
+                  {...(href.startsWith('http') ? { target: '_blank', rel: 'noopener noreferrer' } : {})}
+                  className="flex size-10 items-center justify-center rounded-full border border-white/10 text-fg-muted transition-colors hover:border-white/25 hover:text-fg"
                 >
-                  <Icon size={18} />
+                  <Icon className="size-4" aria-hidden="true" />
                 </a>
               ))}
             </div>
           </div>
-
-          {/* Quick links */}
-          <div className="lg:col-span-2">
-            <h4 className="text-sm font-semibold uppercase tracking-wider text-muted">Quick Links</h4>
-            <ul className="mt-4 space-y-2.5">
-              {NAV_LINKS.map((l) => (
-                <li key={l.to}>
-                  <Link to={l.to} className="text-sm text-muted transition-colors hover:text-brand-600">
-                    {l.label}
-                  </Link>
-                </li>
-              ))}
-            </ul>
-          </div>
-
-          {/* Services */}
-          <div className="lg:col-span-3">
-            <h4 className="text-sm font-semibold uppercase tracking-wider text-muted">Services</h4>
-            <ul className="mt-4 space-y-2.5">
-              {SERVICES.map((s) => (
-                <li key={s.slug}>
-                  <Link
-                    to="/services"
-                    className="text-sm text-muted transition-colors hover:text-brand-600"
-                  >
-                    {s.title}
-                  </Link>
-                </li>
-              ))}
-            </ul>
-          </div>
-
-          {/* Contact */}
-          <div className="lg:col-span-3">
-            <h4 className="text-sm font-semibold uppercase tracking-wider text-muted">Get in touch</h4>
-            <ul className="mt-4 space-y-3">
-              <li>
-                <a href={`mailto:${CONTACT.email}`} className="flex items-center gap-2.5 text-sm text-muted transition-colors hover:text-brand-600">
-                  <Mail size={16} className="text-cyan-500" /> {CONTACT.email}
-                </a>
-              </li>
-              <li>
-                <a href={`tel:${CONTACT.phone.replace(/\s/g, '')}`} className="flex items-center gap-2.5 text-sm text-muted transition-colors hover:text-brand-600">
-                  <Phone size={16} className="text-cyan-500" /> {CONTACT.phone}
-                </a>
-              </li>
-              <li>
-                <a href={CONTACT.whatsappLink} target="_blank" rel="noopener noreferrer" className="flex items-center gap-2.5 text-sm text-muted transition-colors hover:text-brand-600">
-                  <MessageCircle size={16} className="text-cyan-500" /> WhatsApp {CONTACT.whatsapp}
-                </a>
-              </li>
-            </ul>
+          <div className="grid grid-cols-2 gap-8 sm:grid-cols-3">
+            {columns.map((c) => (
+              <nav key={c.title} aria-label={c.title}>
+                <h2 className="font-mono text-[0.7rem] uppercase tracking-[0.16em] text-fg-subtle">{c.title}</h2>
+                <ul className="mt-4 space-y-2.5">
+                  {c.links.map(([label, to]) => (
+                    <li key={label}>
+                      <Link to={to} className="text-sm text-fg-muted transition-colors hover:text-fg">{label}</Link>
+                    </li>
+                  ))}
+                </ul>
+              </nav>
+            ))}
           </div>
         </div>
-
-        <div className="mt-12 flex flex-col items-center justify-between gap-4 border-t border-token pt-8 text-sm text-muted sm:flex-row">
-          <p>© {year} Arun P Divakaran. All rights reserved.</p>
-          <p className="flex items-center gap-1.5">
-            <span className="h-1.5 w-1.5 rounded-full bg-cyan-500 animate-pulse" />
-            Cloud • AI • Digital Transformation
-          </p>
+        <div className="hairline mt-14" />
+        <div className="mt-8 flex flex-col gap-3 text-xs text-fg-subtle sm:flex-row sm:items-center sm:justify-between">
+          <p>© {new Date().getFullYear()} {person.name}. All rights reserved.</p>
+          <p className="font-mono">{person.positioning.join(' · ')}</p>
         </div>
-      </div>
+      </Container>
     </footer>
-  );
+  )
 }

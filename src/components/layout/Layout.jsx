@@ -1,51 +1,106 @@
-import { Suspense } from 'react';
-import { Outlet, useLocation } from 'react-router-dom';
-import { AnimatePresence, motion } from 'framer-motion';
-import { MessageCircle } from 'lucide-react';
-import Navbar from './Navbar';
-import Footer from './Footer';
-import useScrollTop from '@/hooks/useScrollTop';
-import { CONTACT } from '@/data/content';
+import { Suspense, useEffect, useRef } from 'react'
+import { useLocation, useOutlet } from 'react-router'
+import { AnimatePresence, MotionConfig, motion, useReducedMotion } from 'framer-motion'
+import Navbar from './Navbar'
+import Footer from './Footer'
+import Aurora from '../ui/Aurora'
+import ScrollProgress from '../motion/ScrollProgress'
+import { destroySmoothScroll, initSmoothScroll, scrollToTarget } from '../../lib/smoothScroll'
 
-function FloatingWhatsApp() {
+// Scrolls to #hash targets (waiting for lazily-rendered / transitioning pages) or to top on route change.
+function ScrollManager() {
+  const { pathname, hash, key } = useLocation()
+  const prevPath = useRef(pathname)
+  useEffect(() => {
+    const changedPage = prevPath.current !== pathname
+    prevPath.current = pathname
+    if (!hash) { scrollToTarget(0, { immediate: true }); return }
+    const id = decodeURIComponent(hash.slice(1))
+    let tries = 0
+    let t = 0
+    // After a route change, wait for the page transition to settle so positions are measured correctly.
+    const start = setTimeout(() => {
+      t = setInterval(() => {
+        const el = document.getElementById(id)
+        if (el || ++tries > 40) {
+          clearInterval(t)
+          if (el) scrollToTarget(el)
+        }
+      }, 50)
+    }, changedPage ? 800 : 0)
+    return () => { clearTimeout(start); clearInterval(t) }
+  }, [pathname, hash, key])
+  return null
+}
+
+// Route transition: outgoing page blurs/fades up, incoming page settles in.
+function AnimatedOutlet() {
+  const { pathname } = useLocation()
+  const outlet = useOutlet()
+  const reduce = useReducedMotion()
+  if (reduce) return outlet
   return (
-    <a
-      href={CONTACT.whatsappLink}
-      target="_blank"
-      rel="noopener noreferrer"
-      aria-label="Chat on WhatsApp"
-      className="fixed bottom-6 right-6 z-40 grid h-14 w-14 place-items-center rounded-full bg-brand-gradient text-white shadow-glow transition-transform hover:scale-110"
-    >
-      <span className="absolute inset-0 animate-pulse-ring rounded-full bg-cyan-500/40" />
-      <MessageCircle size={24} />
-    </a>
-  );
+    <AnimatePresence mode="wait" initial={false}>
+      <motion.div
+        key={pathname}
+        initial={{ opacity: 0, y: 14, filter: 'blur(8px)' }}
+        animate={{ opacity: 1, y: 0, filter: 'blur(0px)', transitionEnd: { filter: 'none' } }}
+        exit={{ opacity: 0, y: -10, filter: 'blur(8px)' }}
+        transition={{ duration: 0.38, ease: [0.22, 1, 0.36, 1] }}
+      >
+        {outlet}
+      </motion.div>
+    </AnimatePresence>
+  )
+}
+
+function SmoothScroll() {
+  useEffect(() => {
+    initSmoothScroll()
+    return destroySmoothScroll
+  }, [])
+  return null
+}
+
+// One delegated listener feeds cursor position to whichever .surface/.spotlight card is under the pointer.
+function SpotlightTracker() {
+  useEffect(() => {
+    if (!window.matchMedia('(hover: hover)').matches) return
+    let raf = 0
+    let last = null
+    const onMove = (e) => {
+      last = e
+      if (raf) return
+      raf = requestAnimationFrame(() => {
+        raf = 0
+        const el = last.target instanceof Element ? last.target.closest('.surface, .spotlight') : null
+        if (!el) return
+        const r = el.getBoundingClientRect()
+        el.style.setProperty('--mx', `${last.clientX - r.left}px`)
+        el.style.setProperty('--my', `${last.clientY - r.top}px`)
+      })
+    }
+    document.addEventListener('pointermove', onMove, { passive: true })
+    return () => { document.removeEventListener('pointermove', onMove); cancelAnimationFrame(raf) }
+  }, [])
+  return null
 }
 
 export default function Layout() {
-  const location = useLocation();
-  useScrollTop();
-
   return (
-    <div className="relative flex min-h-screen flex-col">
+    <MotionConfig reducedMotion="user">
+      <SmoothScroll />
+      <ScrollProgress />
+      <Aurora variant="page" />
+      <SpotlightTracker />
+      <ScrollManager />
       <Navbar />
-      <main className="flex-1 pt-16 lg:pt-[72px]">
-        <AnimatePresence mode="wait">
-          <motion.div
-            key={location.pathname}
-            initial={{ opacity: 0, y: 12 }}
-            animate={{ opacity: 1, y: 0 }}
-            exit={{ opacity: 0, y: -8 }}
-            transition={{ duration: 0.35, ease: [0.22, 1, 0.36, 1] }}
-          >
-            <Suspense fallback={<div className="container-px py-32 text-center text-muted">Loading…</div>}>
-              <Outlet />
-            </Suspense>
-          </motion.div>
-        </AnimatePresence>
+      <main id="main" className="min-h-[70vh]">
+        <Suspense fallback={<div className="h-screen" aria-busy="true" />}>
+          <AnimatedOutlet />
+        </Suspense>
       </main>
       <Footer />
-      <FloatingWhatsApp />
-    </div>
-  );
+    </MotionConfig>
+  )
 }

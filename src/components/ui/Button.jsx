@@ -1,53 +1,31 @@
-import { Link } from 'react-router-dom';
+import { Link } from 'react-router'
 
 const base =
-  'group inline-flex items-center justify-center gap-2 rounded-xl font-semibold transition-all duration-300 focus-visible:outline-none disabled:opacity-60 disabled:pointer-events-none';
-
-const sizes = {
-  md: 'px-5 py-2.5 text-sm',
-  lg: 'px-7 py-3.5 text-base',
-};
+  'group inline-flex items-center justify-center gap-2 rounded-full font-medium transition-all duration-200 disabled:cursor-not-allowed disabled:opacity-60 whitespace-nowrap'
 
 const variants = {
   primary:
-    'text-white bg-brand-gradient shadow-glow hover:shadow-glow-cyan hover:-translate-y-0.5',
-  secondary:
-    'border border-token text-[var(--text)] hover:border-cyan-500/60 hover:text-cyan-500 hover:-translate-y-0.5',
-  ghost: 'text-[var(--text)] hover:text-brand-600',
-  white:
-    'bg-white text-navy hover:-translate-y-0.5 shadow-card',
-};
+    'bg-white text-ink-950 hover:bg-electric-300 shadow-[0_0_0_1px_rgba(255,255,255,0.1),0_8px_30px_-8px_rgba(91,140,255,0.6)]',
+  secondary: 'border border-white/12 bg-white/[0.03] text-fg hover:border-white/25 hover:bg-white/[0.07]',
+  ghost: 'text-fg-muted hover:text-fg',
+}
 
-export default function Button({
-  children,
-  to,
-  href,
-  onClick,
-  type = 'button',
-  variant = 'primary',
-  size = 'md',
-  className = '',
-  ...rest
-}) {
-  const classes = `${base} ${sizes[size]} ${variants[variant]} ${className}`;
+const sizes = {
+  sm: 'h-9 px-4 text-sm',
+  md: 'h-11 px-5 text-[0.95rem]',
+  lg: 'h-12 px-6 text-[0.95rem]',
+}
 
-  if (to) {
-    return (
-      <Link to={to} className={classes} {...rest}>
-        {children}
-      </Link>
-    );
-  }
+export default function Button({ to, href, variant = 'primary', size = 'md', className = '', children, ...props }) {
+  const cls = `${base} ${variants[variant]} ${sizes[size]} ${className}`
+  if (to) return <Link to={to} className={cls} {...props}>{children}</Link>
   if (href) {
+    const external = /^https?:/.test(href)
     return (
-      <a href={href} className={classes} {...rest}>
+      <a href={href} className={cls} {...(external ? { target: '_blank', rel: 'noopener noreferrer' } : {})} {...props}>
         {children}
       </a>
-    );
+    )
   }
-  return (
-    <button type={type} onClick={onClick} className={classes} {...rest}>
-      {children}
-    </button>
-  );
+  return <button className={cls} {...props}>{children}</button>
 }

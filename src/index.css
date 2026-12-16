@@ -1,173 +1,282 @@
-@tailwind base;
-@tailwind components;
-@tailwind utilities;
+@import 'tailwindcss';
 
-:root {
-  --bg: #ffffff;
-  --bg-elev: #f8fafc;
-  --text: #0f172a;
-  --muted: #475569;
-  --border: rgba(15, 23, 42, 0.08);
-}
+@theme {
+  --font-sans: 'Geist Variable', ui-sans-serif, system-ui, -apple-system, 'Segoe UI', sans-serif;
+  --font-mono: 'Geist Mono Variable', ui-monospace, 'SFMono-Regular', Menlo, monospace;
 
-.dark {
-  --bg: #050816;
-  --bg-elev: #080d1c;
-  --text: #e2e8f0;
-  --muted: #8892a4;
-  --border: rgba(148, 163, 184, 0.08);
+  --color-ink-950: #07080c;
+  --color-ink-900: #0b0d13;
+  --color-ink-850: #0f121a;
+  --color-ink-800: #141823;
+  --color-ink-700: #1d2230;
+  --color-ink-600: #2a3142;
+
+  --color-fg: #eef0f6;
+  --color-fg-muted: #a3a9ba;
+  --color-fg-subtle: #6d7487;
+
+  --color-electric-300: #a9c2ff;
+  --color-electric-400: #7aa2ff;
+  --color-electric-500: #5b8cff;
+  --color-electric-600: #3d6df2;
+  --color-violet-300: #cbb5ff;
+  --color-violet-400: #ab8aff;
+  --color-violet-500: #9b6bff;
+
+  --animate-pulse-soft: pulse-soft 3.2s ease-in-out infinite;
+  --animate-marquee: marquee 40s linear infinite;
+
+  @keyframes pulse-soft {
+    0%, 100% { opacity: 0.45; }
+    50% { opacity: 1; }
+  }
+  @keyframes marquee {
+    from { transform: translateX(0); }
+    to { transform: translateX(-50%); }
+  }
 }
 
 @layer base {
   html {
+    background-color: var(--color-ink-950);
+    scroll-behavior: smooth;
+    scroll-padding-top: 5.5rem;
+    color-scheme: dark;
     -webkit-font-smoothing: antialiased;
+    -moz-osx-font-smoothing: grayscale;
+  }
+  body {
+    @apply text-fg font-sans; /* background lives on <html> so the fixed aurora layer can show through */
+    font-feature-settings: 'ss01', 'cv11';
     text-rendering: optimizeLegibility;
   }
-
-  body {
-    background-color: var(--bg);
-    color: var(--text);
-    font-family: 'Inter', ui-sans-serif, system-ui, sans-serif;
-    transition: background-color 0.4s ease, color 0.4s ease;
-    overflow-x: hidden;
-  }
-
-  h1, h2, h3, h4 {
-    font-family: 'Space Grotesk', 'Inter', sans-serif;
-    letter-spacing: -0.02em;
-  }
-
   ::selection {
-    background: rgba(37, 99, 235, 0.25);
-    color: inherit;
+    background: color-mix(in oklab, var(--color-electric-500) 40%, transparent);
+    color: white;
   }
-
-  /* Custom scrollbar */
-  ::-webkit-scrollbar {
-    width: 10px;
-  }
-  ::-webkit-scrollbar-track {
-    background: transparent;
-  }
-  ::-webkit-scrollbar-thumb {
-    background: linear-gradient(180deg, #2563eb, #06b6d4);
-    border-radius: 999px;
-    border: 2px solid var(--bg);
-  }
-
   :focus-visible {
-    outline: 2px solid #06b6d4;
-    outline-offset: 2px;
-    border-radius: 4px;
+    outline: 2px solid var(--color-electric-400);
+    outline-offset: 3px;
+    border-radius: 6px;
+  }
+  h1, h2, h3, h4 {
+    text-wrap: balance;
+    letter-spacing: -0.025em;
+  }
+  p {
+    text-wrap: pretty;
+  }
+  @media (prefers-reduced-motion: reduce) {
+    html { scroll-behavior: auto; }
+    *, *::before, *::after {
+      animation-duration: 0.01ms !important;
+      animation-iteration-count: 1 !important;
+      transition-duration: 0.01ms !important;
+    }
   }
 }
 
 @layer components {
-  .container-px {
-    @apply mx-auto w-full max-w-7xl px-5 sm:px-8 lg:px-10;
-  }
-
-  /* Gradient text */
-  .text-gradient {
-    @apply bg-clip-text text-transparent;
-    background-image: linear-gradient(120deg, #2563eb 0%, #06b6d4 100%);
-  }
-
-  /* Glass surface used across navbar + cards */
-  .glass {
-    background: rgba(255, 255, 255, 0.7);
-    backdrop-filter: blur(16px) saturate(160%);
-    -webkit-backdrop-filter: blur(16px) saturate(160%);
-    border: 1px solid var(--border);
-  }
-  .dark .glass {
-    background: rgba(5, 8, 22, 0.55);
-  }
-
-  /* Premium dark glassmorphism card */
-  .glass-card {
-    background: rgba(255, 255, 255, 0.03);
-    backdrop-filter: blur(24px) saturate(180%);
-    -webkit-backdrop-filter: blur(24px) saturate(180%);
-    border: 1px solid rgba(255, 255, 255, 0.07);
-  }
-  .dark .glass-card {
-    background: rgba(8, 13, 28, 0.7);
-    border: 1px solid rgba(148, 163, 184, 0.07);
-  }
-
-  .card-surface {
-    background: var(--bg-elev);
-    border: 1px solid var(--border);
-  }
-
-  /* Eyebrow / kicker label */
-  .kicker {
-    @apply inline-flex items-center gap-2 rounded-full border px-3 py-1 text-xs font-semibold uppercase tracking-[0.18em];
-    border-color: var(--border);
-    color: #2563eb;
-  }
-  .dark .kicker {
-    color: #22d3ee;
-  }
-
-  /* Premium gradient border glow effect */
-  .glow-border {
+  /* ── Dark glass card with gradient border + cursor spotlight ──────────────
+     --mx / --my are set by the pointer tracker in Layout.jsx.
+     --spot (0→1) fades the spotlight in on hover. */
+  .surface,
+  .spotlight {
     position: relative;
+    isolation: isolate;
   }
-  .glow-border::before {
-    content: '';
-    position: absolute;
-    inset: -1px;
-    border-radius: inherit;
-    background: linear-gradient(135deg, rgba(37,99,235,0.4), rgba(6,182,212,0.3), rgba(139,92,246,0.3));
-    opacity: 0;
-    transition: opacity 0.4s ease;
-    z-index: -1;
+  .surface {
+    border-radius: 1.25rem;
+    background:
+      linear-gradient(180deg, rgb(255 255 255 / 0.05), rgb(255 255 255 / 0.012) 60%),
+      rgb(11 13 20 / 0.55);
+    box-shadow:
+      inset 0 1px 0 rgb(255 255 255 / 0.06),
+      0 24px 60px -32px rgb(0 0 0 / 0.9);
   }
-  .glow-border:hover::before {
-    opacity: 1;
-  }
-
-  /* Section padding */
-  .section-pad {
-    @apply py-20 lg:py-28;
-  }
-}
-
-@layer utilities {
-  .text-muted {
-    color: var(--muted);
-  }
-  .border-token {
-    border-color: var(--border);
-  }
-  .bg-mesh {
-    background-image:
-      radial-gradient(40% 50% at 15% 10%, rgba(37, 99, 235, 0.14), transparent 60%),
-      radial-gradient(40% 50% at 85% 20%, rgba(6, 182, 212, 0.12), transparent 60%);
-  }
-
-  /* Gradient text shorthand */
-  .text-gradient-cyan {
-    @apply bg-clip-text text-transparent;
-    background-image: linear-gradient(120deg, #06b6d4 0%, #22d3ee 100%);
-  }
-
-  /* Glow ring on focus for interactive cards */
-  .ring-token {
-    ring-color: var(--border);
-  }
-
-  /* Respect reduced motion preferences */
-  @media (prefers-reduced-motion: reduce) {
-    *,
-    *::before,
-    *::after {
-      animation-duration: 0.001ms !important;
-      animation-iteration-count: 1 !important;
-      transition-duration: 0.001ms !important;
-      scroll-behavior: auto !important;
+  @media (min-width: 768px) {
+    .surface {
+      backdrop-filter: blur(14px) saturate(150%);
+      -webkit-backdrop-filter: blur(14px) saturate(150%);
     }
   }
+  @media (hover: hover) {
+    .surface:hover,
+    .spotlight:hover { --spot: 1; }
+  }
+
+  /* Spotlight fill */
+  .surface::after,
+  .spotlight::after {
+    content: '';
+    position: absolute;
+    inset: 0;
+    z-index: -1;
+    border-radius: inherit;
+    pointer-events: none;
+    background: radial-gradient(560px circle at var(--mx, 50%) var(--my, 0%), rgb(91 140 255 / calc(var(--spot) * 0.15)), transparent 45%);
+    transition: --spot 0.4s ease;
+  }
+
+  /* Gradient border (static) + spotlight border glow, drawn as a 1px masked ring */
+  .surface::before,
+  .spotlight::before {
+    content: '';
+    position: absolute;
+    inset: 0;
+    z-index: -1;
+    padding: 1px;
+    border-radius: inherit;
+    pointer-events: none;
+    -webkit-mask: linear-gradient(#000 0 0) content-box, linear-gradient(#000 0 0);
+    -webkit-mask-composite: xor;
+    mask: linear-gradient(#000 0 0) content-box, linear-gradient(#000 0 0);
+    mask-composite: exclude;
+    transition: --spot 0.4s ease;
+  }
+  .surface::before {
+    background:
+      radial-gradient(280px circle at var(--mx, 50%) var(--my, 0%), rgb(169 194 255 / calc(var(--spot) * 0.9)), transparent 70%),
+      linear-gradient(155deg, rgb(255 255 255 / 0.16), rgb(255 255 255 / 0.04) 30%, rgb(255 255 255 / 0.025) 65%, rgb(155 107 255 / 0.24));
+  }
+  .spotlight::before {
+    inset: -1px;
+    background: radial-gradient(240px circle at var(--mx, 50%) var(--my, 0%), rgb(169 194 255 / calc(var(--spot) * 0.6)), transparent 70%);
+  }
+
+  /* ── Aurora background ──────────────────────────────────────────────────── */
+  .aurora {
+    position: absolute;
+    inset: 0;
+    overflow: hidden;
+    pointer-events: none;
+  }
+  .aurora-page {
+    position: fixed;
+    z-index: -10;
+    opacity: 0.95;
+  }
+  .aurora > span {
+    position: absolute;
+    border-radius: 9999px;
+    will-change: transform;
+  }
+  .aurora > span:nth-child(1) {
+    width: 72vmax; height: 72vmax; left: -24vmax; top: -34vmax;
+    background: radial-gradient(closest-side, rgb(61 109 242 / 0.32), transparent);
+    animation: aurora-a 34s ease-in-out infinite alternate;
+  }
+  .aurora > span:nth-child(2) {
+    width: 62vmax; height: 62vmax; right: -18vmax; top: 18vmax;
+    background: radial-gradient(closest-side, rgb(155 107 255 / 0.24), transparent);
+    animation: aurora-b 42s ease-in-out infinite alternate;
+  }
+  .aurora > span:nth-child(3) {
+    width: 50vmax; height: 50vmax; left: 20vmax; bottom: -30vmax;
+    background: radial-gradient(closest-side, rgb(45 212 191 / 0.12), transparent);
+    animation: aurora-c 50s ease-in-out infinite alternate;
+  }
+  .aurora-hero { opacity: 1; }
+  .aurora-hero > span:nth-child(1) { background: radial-gradient(closest-side, rgb(61 109 242 / 0.45), transparent); }
+  .aurora-hero > span:nth-child(2) { background: radial-gradient(closest-side, rgb(155 107 255 / 0.34), transparent); }
+  /* Aurora "curtain" — a soft, slowly swaying light band across the hero */
+  .aurora-hero::before {
+    content: '';
+    position: absolute;
+    inset: -30% -20% 35% -20%;
+    background: linear-gradient(100deg, transparent 18%, rgb(91 140 255 / 0.22) 34%, rgb(155 107 255 / 0.18) 48%, rgb(45 212 191 / 0.10) 60%, transparent 76%);
+    filter: blur(48px);
+    transform: skewY(-9deg);
+    will-change: transform;
+    animation: aurora-curtain 20s ease-in-out infinite alternate;
+  }
+  @keyframes aurora-a { to { transform: translate3d(14vmax, 10vmax, 0) scale(1.18); } }
+  @keyframes aurora-b { to { transform: translate3d(-12vmax, -8vmax, 0) scale(0.88); } }
+  @keyframes aurora-c { to { transform: translate3d(-10vmax, -14vmax, 0) scale(1.25); } }
+  @keyframes aurora-curtain {
+    from { transform: skewY(-9deg) translate3d(-8%, 0, 0); opacity: 0.75; }
+    to { transform: skewY(-5deg) translate3d(8%, 4%, 0); opacity: 1; }
+  }
+  .surface-glass {
+    background: rgb(12 14 20 / 0.6);
+    backdrop-filter: blur(14px) saturate(140%);
+    -webkit-backdrop-filter: blur(14px) saturate(140%);
+    border: 1px solid rgb(255 255 255 / 0.08);
+  }
+  .text-gradient {
+    background: linear-gradient(100deg, #ffffff 10%, var(--color-electric-300) 55%, var(--color-violet-300) 95%);
+    -webkit-background-clip: text;
+    background-clip: text;
+    color: transparent;
+  }
+  .eyebrow {
+    @apply font-mono text-[0.72rem] uppercase tracking-[0.18em] text-electric-400;
+  }
+  .grid-bg {
+    background-image:
+      linear-gradient(to right, rgb(255 255 255 / 0.04) 1px, transparent 1px),
+      linear-gradient(to bottom, rgb(255 255 255 / 0.04) 1px, transparent 1px);
+    background-size: 56px 56px;
+    mask-image: radial-gradient(ellipse 70% 60% at 50% 40%, black 30%, transparent 75%);
+  }
+  .hairline {
+    background: linear-gradient(90deg, transparent, rgb(255 255 255 / 0.12), transparent);
+    height: 1px;
+  }
+  .field {
+    @apply w-full rounded-xl border border-white/10 bg-ink-900/80 px-4 py-3 text-[0.95rem] text-fg placeholder:text-fg-subtle transition-colors outline-none;
+  }
+  .field:hover { border-color: rgb(255 255 255 / 0.18); }
+  .field:focus { border-color: var(--color-electric-500); box-shadow: 0 0 0 4px rgb(91 140 255 / 0.15); }
+  .field[aria-invalid='true'] { border-color: rgb(248 113 113 / 0.7); }
 }
+
+/* Animated data-flow on project schematics */
+.pv-flow { animation: pv-dash 1.6s linear infinite; }
+@keyframes pv-dash { to { stroke-dashoffset: -14; } }
+
+/* Animatable custom property for the spotlight fade */
+@property --spot {
+  syntax: '<number>';
+  inherits: true;
+  initial-value: 0;
+}
+
+/* ── Vivid "Model Lab" panel ─────────────────────────────────────────────── */
+@layer components {
+  .surface.ai-panel {
+    background:
+      radial-gradient(110% 80% at 0% 0%, rgb(37 99 235 / 0.28), transparent 55%),
+      radial-gradient(90% 70% at 100% 100%, rgb(168 85 247 / 0.26), transparent 55%),
+      radial-gradient(50% 45% at 55% 35%, rgb(34 211 238 / 0.08), transparent 70%),
+      #05070f;
+    box-shadow:
+      inset 0 1px 0 rgb(255 255 255 / 0.08),
+      0 0 0 1px rgb(99 102 241 / 0.12),
+      0 30px 90px -30px rgb(59 130 246 / 0.45),
+      0 20px 80px -40px rgb(217 70 239 / 0.35);
+  }
+  .surface.ai-panel::before {
+    background:
+      radial-gradient(300px circle at var(--mx, 50%) var(--my, 0%), rgb(255 255 255 / calc(var(--spot) * 0.8)), transparent 70%),
+      linear-gradient(115deg, rgb(34 211 238 / 0.7), rgb(59 130 246 / 0.55) 30%, rgb(168 85 247 / 0.6) 65%, rgb(244 114 182 / 0.7));
+  }
+  /* Inner stage the diagrams sit on: near-black with a faint indigo grid for crisp contrast */
+  .ai-stage {
+    position: relative;
+    border-radius: 0.9rem;
+    border: 1px solid rgb(129 140 248 / 0.18);
+    background:
+      linear-gradient(to right, rgb(129 140 248 / 0.06) 1px, transparent 1px) 0 0 / 28px 28px,
+      linear-gradient(to bottom, rgb(129 140 248 / 0.06) 1px, transparent 1px) 0 0 / 28px 28px,
+      radial-gradient(80% 70% at 50% 40%, rgb(30 41 99 / 0.55), transparent 75%),
+      #03050c;
+  }
+}
+
+/* Lenis smooth scroll (rules from lenis/dist/lenis.css) */
+html.lenis, html.lenis body { height: auto; }
+html.lenis { scroll-behavior: auto !important; }
+.lenis:not(.lenis-autoToggle).lenis-stopped { overflow: clip; }
+.lenis [data-lenis-prevent] { overscroll-behavior: contain; }
+.lenis.lenis-smooth iframe { pointer-events: none; }

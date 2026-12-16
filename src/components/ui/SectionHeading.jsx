@@ -1,12 +1,28 @@
-import Reveal from './Reveal';
+import Reveal from './Reveal'
+import TextReveal from './TextReveal'
+import ScrambleText from '../ai/ScrambleText'
 
-export default function SectionHeading({ kicker, title, subtitle, align = 'center', className = '' }) {
-  const alignment = align === 'center' ? 'items-center text-center mx-auto' : 'items-start text-left';
+// title: string | Array<{ text, className?, newLine? }> (animated word reveal) | ReactNode (static)
+export default function SectionHeading({ eyebrow, title, intro, align = 'left', id, className = '' }) {
+  const centered = align === 'center'
+  const animated = typeof title === 'string' || Array.isArray(title)
+  const titleCls = 'text-3xl font-semibold leading-[1.1] text-fg sm:text-4xl lg:text-[2.75rem]'
   return (
-    <Reveal className={`flex max-w-2xl flex-col gap-4 ${alignment} ${className}`}>
-      {kicker && <span className="kicker">{kicker}</span>}
-      <h2 className="text-3xl font-bold leading-tight sm:text-4xl lg:text-[2.75rem]">{title}</h2>
-      {subtitle && <p className="text-base text-muted sm:text-lg">{subtitle}</p>}
-    </Reveal>
-  );
+    <div className={`${centered ? 'mx-auto text-center' : ''} max-w-3xl ${className}`}>
+      {eyebrow && (
+        <Reveal as="p" className={`eyebrow mb-4 flex items-center gap-3 ${centered ? 'justify-center' : ''}`}>
+          <span className="h-px w-6 bg-electric-400/60" aria-hidden="true" />
+          <ScrambleText text={eyebrow} />
+        </Reveal>
+      )}
+      {animated ? (
+        <TextReveal as="h2" id={id} segments={title} className={titleCls} delay={0.05} />
+      ) : (
+        <Reveal as="h2" id={id} className={titleCls}>{title}</Reveal>
+      )}
+      {intro && (
+        <Reveal as="p" delay={0.2} className="mt-5 text-base leading-relaxed text-fg-muted sm:text-lg">{intro}</Reveal>
+      )}
+    </div>
+  )
 }

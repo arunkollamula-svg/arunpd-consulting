@@ -1,22 +1,20 @@
-import { motion } from 'framer-motion';
-import { fadeUp, viewportOnce } from '@/lib/motion';
+import { motion, useReducedMotion } from 'framer-motion'
 
-/**
- * Wraps children in a scroll-triggered reveal animation.
- * `as` lets you choose the rendered element; `delay` staggers manually.
- */
-export default function Reveal({ children, className = '', delay = 0, variants = fadeUp, as = 'div' }) {
-  const MotionTag = motion[as] || motion.div;
+// Fade-and-rise on first scroll into view. Disabled for reduced-motion users.
+export default function Reveal({ as = 'div', delay = 0, y = 18, className = '', children, ...props }) {
+  const reduce = useReducedMotion()
+  const Tag = motion[as] ?? motion.div
+  if (reduce) return <Tag className={className} {...props}>{children}</Tag>
   return (
-    <MotionTag
+    <Tag
       className={className}
-      variants={variants}
-      initial="hidden"
-      whileInView="show"
-      viewport={viewportOnce}
-      transition={{ delay }}
+      initial={{ opacity: 0, y }}
+      whileInView={{ opacity: 1, y: 0 }}
+      viewport={{ once: true, margin: '-60px' }}
+      transition={{ duration: 0.6, delay, ease: [0.22, 1, 0.36, 1] }}
+      {...props}
     >
       {children}
-    </MotionTag>
-  );
+    </Tag>
+  )
 }
