@@ -8,6 +8,7 @@ import ScrollProgress from '../motion/ScrollProgress'
 import { destroySmoothScroll, initSmoothScroll, scrollToTarget } from '../../lib/smoothScroll'
 import { refreshScrollTriggers } from '@/lib/gsapLoader'
 import ClickSpark from '@/components/reactbits/ClickSpark'
+import { Analytics } from '@vercel/analytics/react'
 
 // Scrolls to #hash targets (waiting for lazily-rendered / transitioning pages) or to top on route change.
 function ScrollManager() {
@@ -108,6 +109,8 @@ export default function Layout() {
         </main>
       </ClickSpark>
       <Footer />
+      {/* Vercel Web Analytics: cookie-free visitor and page-view counts, visible only in the Vercel dashboard. */}
+      <Analytics />
     </MotionConfig>
   )
 }
