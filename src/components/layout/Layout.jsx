@@ -6,6 +6,8 @@ import Footer from './Footer'
 import Aurora from '../ui/Aurora'
 import ScrollProgress from '../motion/ScrollProgress'
 import { destroySmoothScroll, initSmoothScroll, scrollToTarget } from '../../lib/smoothScroll'
+import { ScrollTrigger } from '@/lib/gsap'
+import ClickSpark from '@/components/reactbits/ClickSpark'
 
 // Scrolls to #hash targets (waiting for lazily-rendered / transitioning pages) or to top on route change.
 function ScrollManager() {
@@ -47,6 +49,8 @@ function AnimatedOutlet() {
         animate={{ opacity: 1, y: 0, filter: 'blur(0px)', transitionEnd: { filter: 'none' } }}
         exit={{ opacity: 0, y: -10, filter: 'blur(8px)' }}
         transition={{ duration: 0.38, ease: [0.22, 1, 0.36, 1] }}
+        // The new page has settled: re-measure GSAP ScrollTrigger start/end positions (pins, scrubs).
+        onAnimationComplete={() => ScrollTrigger.refresh()}
       >
         {outlet}
       </motion.div>
@@ -95,11 +99,14 @@ export default function Layout() {
       <SpotlightTracker />
       <ScrollManager />
       <Navbar />
-      <main id="main" className="min-h-[70vh]">
-        <Suspense fallback={<div className="h-screen" aria-busy="true" />}>
-          <AnimatedOutlet />
-        </Suspense>
-      </main>
+      {/* React Bits ClickSpark: a small electric burst wherever the visitor clicks. */}
+      <ClickSpark sparkColor={['#7aa2ff', '#ab8aff', '#67e8f9']} sparkSize={9} sparkRadius={22} sparkCount={9} duration={450} className="h-auto">
+        <main id="main" className="min-h-[70vh]">
+          <Suspense fallback={<div className="h-screen" aria-busy="true" />}>
+            <AnimatedOutlet />
+          </Suspense>
+        </main>
+      </ClickSpark>
       <Footer />
     </MotionConfig>
   )

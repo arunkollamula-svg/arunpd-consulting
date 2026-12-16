@@ -7,7 +7,8 @@ import Button from '../components/ui/Button'
 import NeuralCanvas from '../components/hero/NeuralCanvas'
 import AgentTrace from '../components/hero/AgentTrace'
 import Aurora from '../components/ui/Aurora'
-import TextReveal from '../components/ui/TextReveal'
+import SplitText from '@/components/reactbits/SplitText'
+import ShinyText from '@/components/reactbits/ShinyText'
 import Magnetic from '../components/motion/Magnetic'
 import CountUp from '../components/motion/CountUp'
 import useTilt from '../components/motion/useTilt'
@@ -51,21 +52,34 @@ export default function Hero() {
             <span className="absolute inline-flex size-full animate-ping rounded-full bg-emerald-400/60" />
             <span className="relative inline-flex size-2 rounded-full bg-emerald-400" />
           </span>
-          Open to consulting engagements &amp; senior Applied AI roles
+          <ShinyText text="Open to consulting engagements & senior Applied AI roles" color="#a3a9ba" shineColor="#ffffff" speed={2.6} delay={2.5} />
         </motion.p>
 
-        <TextReveal
-          as="h1"
-          id="hero-title"
-          mode="lines"
-          onMount
-          delay={0.15}
-          className="mt-7 text-[2.5rem] leading-[1.03] font-semibold tracking-[-0.04em] sm:text-6xl lg:text-7xl xl:text-[5.25rem]"
-          segments={[
-            { text: 'Engineering Intelligence.', className: 'text-fg' },
-            { text: 'Building Autonomous Futures.', className: 'text-gradient' },
-          ]}
-        />
+        {/* React Bits SplitText (GSAP SplitText): characters blur in, then the gradient line rises. */}
+        <h1 id="hero-title" className="mt-7 text-[2.5rem] leading-[1.03] font-semibold tracking-[-0.04em] sm:text-6xl lg:text-7xl xl:text-[5.25rem]">
+          <SplitText
+            tag="span"
+            text="Engineering Intelligence."
+            splitType="chars"
+            effect="blur"
+            delay={22}
+            duration={0.9}
+            trigger="load"
+            textAlign="left"
+            className="block text-fg"
+          />{' '}
+          <SplitText
+            tag="span"
+            text="Building Autonomous Futures."
+            splitType="lines"
+            from={{ opacity: 0, yPercent: 60, filter: 'blur(10px)' }}
+            to={{ opacity: 1, yPercent: 0, filter: 'blur(0px)', delay: 0.55 }}
+            duration={1.1}
+            trigger="load"
+            textAlign="left"
+            className="split-gradient block pb-[0.1em]"
+          />
+        </h1>
         </motion.div>
 
         <motion.div style={reduce ? undefined : { opacity: fade }} className="mt-10 grid items-start gap-14 lg:grid-cols-[1.15fr_1fr] lg:gap-16">

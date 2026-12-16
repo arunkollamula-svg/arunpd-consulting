@@ -2,6 +2,7 @@ import { useEffect, useRef, useState } from 'react'
 import { motion, useInView, useReducedMotion } from 'framer-motion'
 import NeuralNetViz from './NeuralNetViz'
 import TransformerViz from './TransformerViz'
+import { Tabs, TabsContent, TabsList, TabsTrigger } from '@/components/shadcn/tabs'
 
 const TABS = [
   { id: 'nn', label: 'Neural network', tag: 'model.forward() · intent classifier' },
@@ -26,7 +27,7 @@ export default function ModelLab() {
   const current = TABS.find((t) => t.id === tab)
 
   return (
-    <div ref={ref} className="surface ai-panel p-4 sm:p-6">
+    <Tabs ref={ref} value={tab} onValueChange={(v) => { setTab(v); setManual(true) }} className="surface ai-panel block p-4 sm:p-6">
       <div className="flex flex-wrap items-center justify-between gap-4">
         <div className="flex items-center gap-3">
           <span className="relative flex size-2">
@@ -37,19 +38,14 @@ export default function ModelLab() {
           <span className="hidden rounded-full border border-white/15 px-2 py-0.5 font-mono text-[0.6rem] uppercase tracking-wider text-slate-400 sm:inline">Illustrative</span>
         </div>
 
-        <div role="tablist" aria-label="Model architecture" className="relative inline-flex rounded-full border border-white/10 bg-black/50 p-1">
+        <TabsList aria-label="Model architecture" className="relative h-auto rounded-full border border-white/10 bg-black/50 p-1">
           {TABS.map((t) => {
             const on = t.id === tab
             return (
-              <button
+              <TabsTrigger
                 key={t.id}
-                role="tab"
-                type="button"
-                aria-selected={on}
-                aria-controls={`lab-${t.id}`}
-                id={`lab-tab-${t.id}`}
-                onClick={() => { setTab(t.id); setManual(true) }}
-                className={`relative rounded-full px-4 py-1.5 text-sm transition-colors ${on ? 'text-white' : 'text-slate-400 hover:text-slate-200'}`}
+                value={t.id}
+                className="h-auto rounded-full border-0 px-4 py-1.5 font-normal text-slate-400 hover:text-slate-200 data-[state=active]:bg-transparent data-[state=active]:text-white data-[state=active]:shadow-none dark:data-[state=active]:border-transparent dark:data-[state=active]:bg-transparent dark:data-[state=active]:text-white dark:text-slate-400 dark:hover:text-slate-200"
               >
                 {on && (
                   <motion.span
@@ -69,10 +65,10 @@ export default function ModelLab() {
                     transition={{ duration: ROTATE_MS / 1000, ease: 'linear' }}
                   />
                 )}
-              </button>
+              </TabsTrigger>
             )
           })}
-        </div>
+        </TabsList>
       </div>
 
       {/* Both views share one grid cell so switching never changes the panel height. */}
@@ -80,11 +76,8 @@ export default function ModelLab() {
         {TABS.map((t) => {
           const on = t.id === tab
           return (
+            <TabsContent key={t.id} value={t.id} forceMount asChild>
             <motion.div
-              key={t.id}
-              id={`lab-${t.id}`}
-              role="tabpanel"
-              aria-labelledby={`lab-tab-${t.id}`}
               aria-hidden={!on}
               inert={!on}
               className={`col-start-1 row-start-1 ${on ? '' : 'pointer-events-none'}`}
@@ -94,9 +87,10 @@ export default function ModelLab() {
             >
               {t.id === 'nn' ? <NeuralNetViz running={inView && on} reduce={reduce} /> : <TransformerViz running={inView && on} reduce={reduce} />}
             </motion.div>
+            </TabsContent>
           )
         })}
       </div>
-    </div>
+    </Tabs>
   )
 }

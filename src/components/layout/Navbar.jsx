@@ -1,13 +1,13 @@
 import { useEffect, useState } from 'react'
 import { Link, useLocation } from 'react-router'
-import { AnimatePresence, motion } from 'framer-motion'
-import { ArrowRight, Menu, X } from 'lucide-react'
+import { ArrowRight, Menu } from 'lucide-react'
 import { navLinks, site } from '../../config/site'
 import Container from '../ui/Container'
 import Button from '../ui/Button'
 import Logo from './Logo'
 import Magnetic from '../motion/Magnetic'
-import { lockScroll } from '../../lib/smoothScroll'
+import { pauseSmoothScroll } from '@/lib/smoothScroll'
+import { Sheet, SheetContent, SheetDescription, SheetTitle, SheetTrigger } from '@/components/shadcn/sheet'
 
 export default function Navbar() {
   const [scrolled, setScrolled] = useState(false)
@@ -23,18 +23,16 @@ export default function Navbar() {
 
   useEffect(() => setOpen(false), [pathname, hash])
 
+  // Radix Dialog (Sheet) handles focus trap, Escape and body scroll lock; we only pause Lenis.
   useEffect(() => {
-    if (!open) return
-    const onKey = (e) => e.key === 'Escape' && setOpen(false)
-    document.addEventListener('keydown', onKey)
-    lockScroll(true)
-    return () => { document.removeEventListener('keydown', onKey); lockScroll(false) }
+    pauseSmoothScroll(open)
+    return () => pauseSmoothScroll(false)
   }, [open])
 
   const isActive = (href) => (href.startsWith('/#') ? pathname === '/' && hash === href.slice(1) : pathname.startsWith(href))
 
   return (
-    <header className={`fixed inset-x-0 top-0 z-50 transition-all duration-300 ${scrolled || open ? 'surface-glass !border-x-0 !border-t-0 border-b' : 'border-b border-transparent'}`}>
+    <header className={`fixed inset-x-0 top-0 z-50 transition-all duration-300 ${scrolled ? 'surface-glass !border-x-0 !border-t-0 border-b' : 'border-b border-transparent'}`}>
       <a href="#main" className="sr-only focus:not-sr-only focus:absolute focus:top-3 focus:left-3 focus:z-50 focus:rounded-lg focus:bg-white focus:px-4 focus:py-2 focus:text-ink-950">
         Skip to content
       </a>
@@ -59,43 +57,32 @@ export default function Navbar() {
               Start a project <ArrowRight className="size-3.5 transition-transform group-hover:translate-x-0.5" aria-hidden="true" />
             </Button>
           </Magnetic>
-          <button
-            type="button"
-            onClick={() => setOpen((o) => !o)}
-            aria-expanded={open}
-            aria-controls="mobile-menu"
-            aria-label={open ? 'Close menu' : 'Open menu'}
-            className="flex size-10 items-center justify-center rounded-full border border-white/10 text-fg lg:hidden"
-          >
-            {open ? <X className="size-5" /> : <Menu className="size-5" />}
-          </button>
+          <Sheet open={open} onOpenChange={setOpen}>
+            <SheetTrigger
+              aria-label="Open menu"
+              className="flex size-10 items-center justify-center rounded-full border border-white/10 text-fg lg:hidden"
+            >
+              <Menu className="size-5" />
+            </SheetTrigger>
+            <SheetContent side="right" className="w-[86vw] max-w-sm gap-0 px-6 pt-20 pb-8 lg:hidden">
+              <SheetTitle className="sr-only">Menu</SheetTitle>
+              <SheetDescription className="sr-only">Site navigation</SheetDescription>
+              <nav aria-label="Mobile">
+                <ul className="space-y-1">
+                  {[...navLinks, { label: 'Contact', href: '/contact' }].map((l) => (
+                    <li key={l.href}>
+                      <Link to={l.href} onClick={() => setOpen(false)} className="block rounded-xl px-3 py-3 text-lg text-fg/90 hover:bg-white/5">{l.label}</Link>
+                    </li>
+                  ))}
+                </ul>
+              </nav>
+              <Button to="/contact" className="mt-6 w-full" onClick={() => setOpen(false)}>Let&apos;s build your AI solution</Button>
+              <p className="mt-auto pt-6 text-center font-mono text-xs text-fg-subtle">{site.contact.email}</p>
+            </SheetContent>
+          </Sheet>
         </div>
       </Container>
 
-      <AnimatePresence>
-        {open && (
-          <motion.div
-            id="mobile-menu"
-            initial={{ opacity: 0, height: 0 }}
-            animate={{ opacity: 1, height: 'auto' }}
-            exit={{ opacity: 0, height: 0 }}
-            transition={{ duration: 0.25 }}
-            className="overflow-hidden lg:hidden"
-          >
-            <Container className="pt-2 pb-8">
-              <ul className="space-y-1">
-                {[...navLinks, { label: 'Contact', href: '/contact' }].map((l) => (
-                  <li key={l.href}>
-                    <Link to={l.href} className="block rounded-xl px-3 py-3 text-lg text-fg/90 hover:bg-white/5">{l.label}</Link>
-                  </li>
-                ))}
-              </ul>
-              <Button to="/contact" className="mt-6 w-full">Let&apos;s build your AI solution</Button>
-              <p className="mt-6 text-center font-mono text-xs text-fg-subtle">{site.contact.email}</p>
-            </Container>
-          </motion.div>
-        )}
-      </AnimatePresence>
     </header>
   )
 }

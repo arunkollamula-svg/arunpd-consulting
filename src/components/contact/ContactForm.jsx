@@ -4,16 +4,21 @@ import { serviceOptions } from '../../data/services'
 import { budgetOptions, isEmailServiceConfigured, looksPersonal, submitInquiry, validate } from '../../lib/contact'
 import { site } from '../../config/site'
 import Button from '../ui/Button'
+import { Input } from '@/components/shadcn/input'
+import { Textarea } from '@/components/shadcn/textarea'
+import { Label } from '@/components/shadcn/label'
+import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@/components/shadcn/select'
+import { pauseSmoothScroll } from '@/lib/smoothScroll'
 
 const initial = { name: '', email: '', company: '', service: '', budget: '', description: '', botcheck: '' }
 
 function Field({ id, label, error, hint, optional, children }) {
   return (
     <div>
-      <label htmlFor={id} className="mb-2 flex items-baseline justify-between text-sm font-medium text-fg/90">
+      <Label htmlFor={id} className="mb-2 flex items-baseline justify-between text-sm leading-normal font-medium text-fg/90">
         <span>{label}{!optional && <span className="text-electric-400" aria-hidden="true"> *</span>}</span>
         {optional && <span className="text-xs font-normal text-fg-subtle">Optional</span>}
-      </label>
+      </Label>
       {children}
       {error ? (
         <p id={`${id}-error`} role="alert" className="mt-2 flex items-center gap-1.5 text-xs text-red-300">
@@ -106,22 +111,31 @@ export default function ContactForm({ defaultService = '' }) {
 
       <div className="grid gap-6 sm:grid-cols-2">
         <Field id={id('name')} label="Name" error={touched.name && errors.name}>
-          <input {...aria('name')} type="text" autoComplete="name" className="field" placeholder="Your full name" value={values.name} onChange={set('name')} onBlur={blur('name')} maxLength={100} />
+          <Input {...aria('name')} type="text" autoComplete="name" placeholder="Your full name" value={values.name} onChange={set('name')} onBlur={blur('name')} maxLength={100} />
         </Field>
         <Field id={id('email')} label="Business Email" error={touched.email && errors.email} hint={showEmailHint ? 'A company email helps me understand your context — but personal email is fine too.' : undefined}>
-          <input {...aria('email')} type="email" inputMode="email" autoComplete="email" className="field" placeholder="you@company.com" value={values.email} onChange={set('email')} onBlur={blur('email')} maxLength={160} />
+          <Input {...aria('email')} type="email" inputMode="email" autoComplete="email" placeholder="you@company.com" value={values.email} onChange={set('email')} onBlur={blur('email')} maxLength={160} />
         </Field>
       </div>
 
       <div className="grid gap-6 sm:grid-cols-2">
         <Field id={id('company')} label="Company" optional error={touched.company && errors.company}>
-          <input {...aria('company')} type="text" autoComplete="organization" className="field" placeholder="Organisation name" value={values.company} onChange={set('company')} onBlur={blur('company')} maxLength={120} />
+          <Input {...aria('company')} type="text" autoComplete="organization" placeholder="Organisation name" value={values.company} onChange={set('company')} onBlur={blur('company')} maxLength={120} />
         </Field>
         <Field id={id('budget')} label="Project Budget" optional>
-          <select {...aria('budget')} className="field appearance-none bg-[url('data:image/svg+xml;utf8,<svg xmlns=%22http://www.w3.org/2000/svg%22 viewBox=%220 0 24 24%22 fill=%22none%22 stroke=%22%236d7487%22 stroke-width=%222%22><path d=%22m6 9 6 6 6-6%22/></svg>')] bg-[length:16px] bg-[right_1rem_center] bg-no-repeat pr-10" value={values.budget} onChange={set('budget')}>
-            <option value="">Select a range</option>
-            {budgetOptions.map((b) => <option key={b} value={b}>{b}</option>)}
-          </select>
+          <Select
+            name="budget"
+            value={values.budget}
+            onValueChange={(v) => setValues((cur) => ({ ...cur, budget: v }))}
+            onOpenChange={pauseSmoothScroll}
+          >
+            <SelectTrigger id={id('budget')} className="w-full">
+              <SelectValue placeholder="Select a range" />
+            </SelectTrigger>
+            <SelectContent position="popper" sideOffset={6} data-lenis-prevent className="w-(--radix-select-trigger-width)">
+              {budgetOptions.map((b) => <SelectItem key={b} value={b}>{b}</SelectItem>)}
+            </SelectContent>
+          </Select>
         </Field>
       </div>
 
@@ -143,7 +157,7 @@ export default function ContactForm({ defaultService = '' }) {
       </fieldset>
 
       <Field id={id('description')} label="Project Description" error={touched.description && errors.description}>
-        <textarea {...aria('description')} rows={6} className="field resize-y" placeholder="What are you looking to build or improve? Any context on timelines, data, systems or constraints is helpful." value={values.description} onChange={set('description')} onBlur={blur('description')} maxLength={4000} />
+        <Textarea {...aria('description')} rows={6} className="resize-y" placeholder="What are you looking to build or improve? Any context on timelines, data, systems or constraints is helpful." value={values.description} onChange={set('description')} onBlur={blur('description')} maxLength={4000} />
         <p className="mt-1.5 text-right font-mono text-[0.68rem] text-fg-subtle" aria-live="polite">{values.description.length}/4000</p>
       </Field>
 

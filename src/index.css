@@ -1,4 +1,52 @@
 @import 'tailwindcss';
+@import 'tw-animate-css';
+
+/* The site is dark-only; shadcn/ui's dark: variants key off the .dark class on <html>. */
+@custom-variant dark (&:is(.dark *));
+
+/* ── shadcn/ui theme tokens, mapped onto the site's ink / electric palette ── */
+:root {
+  --background: #07080c;
+  --foreground: #eef0f6;
+  --card: #0f121a;
+  --card-foreground: #eef0f6;
+  --popover: #0f121a;
+  --popover-foreground: #eef0f6;
+  --primary: #5b8cff;
+  --primary-foreground: #ffffff;
+  --secondary: #141823;
+  --secondary-foreground: #eef0f6;
+  --muted: #141823;
+  --muted-foreground: #a3a9ba;
+  --accent: #1d2230;
+  --accent-foreground: #eef0f6;
+  --destructive: #f87171;
+  --border: rgb(255 255 255 / 0.1);
+  --input: rgb(255 255 255 / 0.1);
+  --ring: #5b8cff;
+}
+
+@theme inline {
+  --color-background: var(--background);
+  --color-foreground: var(--foreground);
+  --color-card: var(--card);
+  --color-card-foreground: var(--card-foreground);
+  --color-popover: var(--popover);
+  --color-popover-foreground: var(--popover-foreground);
+  --color-primary: var(--primary);
+  --color-primary-foreground: var(--primary-foreground);
+  --color-secondary: var(--secondary);
+  --color-secondary-foreground: var(--secondary-foreground);
+  --color-muted: var(--muted);
+  --color-muted-foreground: var(--muted-foreground);
+  --color-accent: var(--accent);
+  --color-accent-foreground: var(--accent-foreground);
+  --color-destructive: var(--destructive);
+  --color-border: var(--border);
+  --color-input: var(--input);
+  --color-ring: var(--ring);
+}
+
 
 @theme {
   --font-sans: 'Geist Variable', ui-sans-serif, system-ui, -apple-system, 'Segoe UI', sans-serif;
@@ -223,12 +271,16 @@
     background: linear-gradient(90deg, transparent, rgb(255 255 255 / 0.12), transparent);
     height: 1px;
   }
-  .field {
-    @apply w-full rounded-xl border border-white/10 bg-ink-900/80 px-4 py-3 text-[0.95rem] text-fg placeholder:text-fg-subtle transition-colors outline-none;
-  }
-  .field:hover { border-color: rgb(255 255 255 / 0.18); }
-  .field:focus { border-color: var(--color-electric-500); box-shadow: 0 0 0 4px rgb(91 140 255 / 0.15); }
-  .field[aria-invalid='true'] { border-color: rgb(248 113 113 / 0.7); }
+}
+
+/* React Bits SplitText on gradient text: each split line carries the gradient itself,
+   because background-clip:text on the parent doesn't paint through transformed children. */
+.split-gradient .split-line {
+  width: fit-content;
+  background: linear-gradient(100deg, #ffffff 10%, var(--color-electric-300) 55%, var(--color-violet-300) 95%);
+  -webkit-background-clip: text;
+  background-clip: text;
+  color: transparent;
 }
 
 /* Animated data-flow on project schematics */
