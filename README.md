@@ -7,6 +7,8 @@ Portfolio and consulting site for Arun P Divakaran: Applied AI, Agentic AI, Sove
 - `src/components/shadcn/` — shadcn/ui components (Button, Input, Textarea, Label, Select, Tabs, Sheet), themed to the site palette via the tokens at the top of `src/index.css`. Add more with `npx shadcn@latest add <name>`.
 - `src/components/reactbits/` — React Bits components (SplitText, ShinyText, ClickSpark). Add more with `npx shadcn@latest add https://reactbits.dev/r/<Name>-JS-TW`, then move the file into this folder.
 - `src/lib/gsap.js` — GSAP + ScrollTrigger/SplitText registration. Lenis is driven by the GSAP ticker (`src/lib/smoothScroll.js`) so smooth scroll and ScrollTrigger stay in sync.
+- **Pre-rendering:** `npm run build` renders every route to static HTML (`scripts/prerender.mjs`), so search engines, AI crawlers and link previews see full content and per-page metadata; the browser then hydrates it. Routes come from `scripts/site-routes.mjs` (also used for the sitemap). Code must not touch `window`/`document` during render — only inside effects.
+- **Region pages:** `/locations/usa`, `/locations/europe`, `/locations/middle-east`, defined in `src/data/regions.js`. Add a region there and it gets a page, sitemap entry and footer link.
 
 ## Run
 

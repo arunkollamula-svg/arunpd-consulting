@@ -1,5 +1,6 @@
 import { useEffect } from 'react'
 import { site } from '../../config/site'
+import { ssrHead } from '../../lib/ssrHead'
 
 function setMeta(attr, key, content) {
   let el = document.head.querySelector(`meta[${attr}="${key}"]`)
@@ -17,10 +18,13 @@ export default function Seo({ title, description = site.description, path = '/',
   const url = `${site.url}${path}`
   const img = image.startsWith('http') ? image : `${site.url}${image}`
 
+  // Build-time pre-render: hand the metadata to scripts/prerender.mjs.
+  if (import.meta.env.SSR) ssrHead.current = { title: fullTitle, description, url, image: img, type, noindex }
+
   useEffect(() => {
     document.title = fullTitle
     setMeta('name', 'description', description)
-    setMeta('name', 'robots', noindex ? 'noindex, follow' : 'index, follow')
+    setMeta('name', 'robots', noindex ? 'noindex, follow' : 'index, follow, max-image-preview:large, max-snippet:-1')
     setMeta('property', 'og:title', fullTitle)
     setMeta('property', 'og:description', description)
     setMeta('property', 'og:url', url)

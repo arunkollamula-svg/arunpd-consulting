@@ -1,10 +1,10 @@
-import { useRef } from 'react'
+import { useEffect, useRef } from 'react'
 import { engagementModels, engagementProcess } from '../data/process'
 import Section from '../components/ui/Section'
 import SectionHeading from '../components/ui/SectionHeading'
 import Reveal from '../components/ui/Reveal'
 import TiltReveal from '../components/motion/TiltReveal'
-import { gsap, useGSAP } from '@/lib/gsap'
+import { loadGsap } from '@/lib/gsapLoader'
 
 // Desktop + motion-OK + tall enough to hold the pinned block on screen.
 const PIN_QUERY = '(min-width: 1024px) and (min-height: 700px) and (prefers-reduced-motion: no-preference)'
@@ -13,8 +13,14 @@ export default function Process() {
   const pinRef = useRef(null)
 
   // GSAP ScrollTrigger: pin the steps and scrub a timeline — the rail fills and each step lights up in turn.
-  useGSAP(
-    () => {
+  // GSAP is only downloaded when this desktop effect can actually run.
+  useEffect(() => {
+    if (!window.matchMedia(PIN_QUERY).matches) return
+    let ctx = null
+    let alive = true
+    loadGsap().then(({ gsap }) => {
+      if (!alive || !pinRef.current) return
+      ctx = gsap.context(() => {
       const mm = gsap.matchMedia()
       mm.add(PIN_QUERY, () => {
         const steps = gsap.utils.toArray('.process-step')
@@ -41,9 +47,10 @@ export default function Process() {
         })
         tl.to({}, { duration: 0.6 }) // brief hold on the completed state before unpinning
       })
-    },
-    { scope: pinRef },
-  )
+      }, pinRef)
+    })
+    return () => { alive = false; ctx?.revert() }
+  }, [])
 
   return (
     <Section id="process" labelledBy="process-title">

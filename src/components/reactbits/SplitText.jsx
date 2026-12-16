@@ -75,6 +75,7 @@ const SplitText = ({
   hoverEffect = 'none',
   color,
   accentColor,
+  aria = 'auto', // site addition: GSAP SplitText aria mode ('auto' | 'hidden' | 'none')
   onLetterAnimationComplete
 }) => {
   const ref = useRef(null);
@@ -316,6 +317,7 @@ const SplitText = ({
       const splitInstance = new GSAPSplitText(el, {
         type: splitType,
         smartWrap: true,
+        aria,
         autoSplit: splitType === 'lines',
         mask: mask ? unit : undefined,
         linesClass: 'split-line',

@@ -1,17 +1,21 @@
-import Lenis from 'lenis'
-import { gsap, ScrollTrigger } from './gsap'
+import { loadGsap } from './gsapLoader'
 
-// Single Lenis instance for inertial smooth scrolling.
-// Skipped for reduced-motion users and touch-first devices (native scrolling is better there).
+// Single Lenis instance for inertial smooth scrolling, driven by GSAP's ticker so it stays in
+// sync with ScrollTrigger. Desktop only: skipped (and never downloaded) for reduced-motion users
+// and touch-first devices, where native scrolling is better.
 let lenis = null
-// GSAP's ticker drives Lenis so smooth scrolling and ScrollTrigger share one clock.
+let ticker = null
+let cancelled = false
 const tick = (time) => lenis?.raf(time * 1000)
 
-export function initSmoothScroll() {
-  if (lenis || typeof window === 'undefined') return lenis
+export async function initSmoothScroll() {
+  if (lenis || typeof window === 'undefined') return
   const reduce = window.matchMedia('(prefers-reduced-motion: reduce)').matches
   const coarse = window.matchMedia('(pointer: coarse)').matches
-  if (reduce || coarse) return null
+  if (reduce || coarse) return
+  cancelled = false
+  const [{ default: Lenis }, { gsap, ScrollTrigger }] = await Promise.all([import('lenis'), loadGsap()])
+  if (cancelled || lenis) return
   lenis = new Lenis({
     autoRaf: false,
     lerp: 0.09,
@@ -19,13 +23,14 @@ export function initSmoothScroll() {
     prevent: (node) => Boolean(node.closest?.('[data-lenis-prevent]')),
   })
   lenis.on('scroll', ScrollTrigger.update)
-  gsap.ticker.add(tick)
-  gsap.ticker.lagSmoothing(0)
-  return lenis
+  ticker = gsap.ticker
+  ticker.add(tick)
+  ticker.lagSmoothing(0)
 }
 
 export function destroySmoothScroll() {
-  gsap.ticker.remove(tick)
+  cancelled = true
+  ticker?.remove(tick)
   lenis?.destroy()
   lenis = null
 }
@@ -43,7 +48,6 @@ export function scrollToTarget(target, { immediate = false } = {}) {
   if (typeof target === 'number') window.scrollTo({ top: target, behavior: immediate ? 'instant' : 'smooth' })
   else target.scrollIntoView({ behavior: immediate ? 'instant' : 'smooth', block: 'start' })
 }
-
 
 // Pause inertial scrolling while a Radix overlay (Sheet, Select) is open.
 // Radix applies its own body scroll lock, so this only stops/starts Lenis.

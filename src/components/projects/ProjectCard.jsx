@@ -7,7 +7,7 @@ import TiltReveal from '../motion/TiltReveal'
 export default function ProjectCard({ project, delay = 0, large = false }) {
   return (
     <TiltReveal max={large ? 3 : 5} as="article" delay={delay} className={`surface group flex flex-col overflow-hidden transition-colors duration-300 hover:border-white/20 ${large ? 'lg:col-span-2' : ''}`}>
-      <Link to={`/projects/${project.slug}`} className="flex flex-1 flex-col focus-visible:outline-offset-[-2px]" aria-label={`${project.title} — view project details`}>
+      <Link to={`/projects/${project.slug}`} className="flex flex-1 flex-col focus-visible:outline-offset-[-2px]">
         <div className={`relative overflow-hidden border-b border-white/[0.06] ${large ? 'aspect-[5/3] lg:aspect-[16/7]' : 'aspect-[5/3]'}`}>
           <ProjectVisual type={project.visual} image={project.image} title={project.title} className="transition-transform duration-700 group-hover:scale-[1.03]" />
           <StatusBadge status={project.status} className="absolute top-4 left-4 backdrop-blur-md" />

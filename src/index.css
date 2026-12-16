@@ -61,7 +61,7 @@
 
   --color-fg: #eef0f6;
   --color-fg-muted: #a3a9ba;
-  --color-fg-subtle: #6d7487;
+  --color-fg-subtle: #7d8498;
 
   --color-electric-300: #a9c2ff;
   --color-electric-400: #7aa2ff;
@@ -271,6 +271,24 @@
     background: linear-gradient(90deg, transparent, rgb(255 255 255 / 0.12), transparent);
     height: 1px;
   }
+}
+
+/* Hero headline, light version (phones, tablets, reduced motion): a CSS-only reveal, no GSAP.
+   On desktop with a mouse, HeroTitle swaps in the React Bits SplitText version, so the static lines stay
+   hidden there to avoid a double animation. Keep the media query in sync with RICH_QUERY in HeroTitle.jsx. */
+@keyframes hero-in {
+  from { opacity: 0.01; transform: translateY(0.3em); filter: blur(8px); } /* 0.01, not 0: counts as painted for LCP */
+  to { opacity: 1; transform: none; filter: none; }
+}
+@keyframes hero-rise {
+  from { opacity: 0.01; transform: translateY(20px); }
+  to { opacity: 1; transform: none; }
+}
+.hero-rise { animation: hero-rise 0.7s cubic-bezier(0.22, 1, 0.36, 1) both; }
+.hero-line { animation: hero-in 0.85s cubic-bezier(0.22, 1, 0.36, 1) both; }
+.hero-line-2 { animation-delay: 0.22s; }
+@media (min-width: 1024px) and (hover: hover) and (pointer: fine) and (prefers-reduced-motion: no-preference) {
+  .hero-line { animation: none; opacity: 0; }
 }
 
 /* React Bits SplitText on gradient text: each split line carries the gradient itself,

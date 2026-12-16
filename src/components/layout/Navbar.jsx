@@ -29,7 +29,11 @@ export default function Navbar() {
     return () => pauseSmoothScroll(false)
   }, [open])
 
-  const isActive = (href) => (href.startsWith('/#') ? pathname === '/' && hash === href.slice(1) : pathname.startsWith(href))
+  // The #hash isn't known when pages are pre-rendered, so hash-based highlighting starts after hydration.
+  const [mounted, setMounted] = useState(false)
+  useEffect(() => setMounted(true), [])
+  const isActive = (href) =>
+    href.startsWith('/#') ? mounted && pathname === '/' && hash === href.slice(1) : pathname.startsWith(href)
 
   return (
     <header className={`fixed inset-x-0 top-0 z-50 transition-all duration-300 ${scrolled ? 'surface-glass !border-x-0 !border-t-0 border-b' : 'border-b border-transparent'}`}>

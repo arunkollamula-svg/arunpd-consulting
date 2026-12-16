@@ -4,8 +4,8 @@ import { motion, useReducedMotion } from 'framer-motion'
 const ease = [0.22, 1, 0.36, 1]
 
 /**
- * Accessible text reveal. Screen readers get the full sentence once (sr-only);
- * the animated copy is aria-hidden.
+ * Text reveal. The animated words are the real text (no hidden duplicate), so search engines
+ * and screen readers read the heading exactly once.
  *
  * segments: string | Array<{ text, className?, newLine? }>
  * mode:     'words' — each word rises out of a blur (section headings)
@@ -15,7 +15,6 @@ const ease = [0.22, 1, 0.36, 1]
 export default function TextReveal({ as: Tag = 'span', segments, mode = 'words', onMount = false, delay = 0, stagger, className = '', id }) {
   const reduce = useReducedMotion()
   const segs = typeof segments === 'string' ? [{ text: segments }] : segments
-  const full = segs.map((s) => s.text).join(' ')
 
   if (reduce) {
     return (
@@ -46,12 +45,13 @@ export default function TextReveal({ as: Tag = 'span', segments, mode = 'words',
     }
     return (
       <Tag id={id} className={className}>
-        <span className="sr-only">{full}</span>
-        <motion.span aria-hidden="true" className="block" variants={container} {...trigger}>
+        <motion.span className="block" variants={container} {...trigger}>
           {segs.map((s, i) => (
-            <span key={i} className="block overflow-hidden pb-[0.1em] -mb-[0.1em]">
-              <motion.span variants={line} className={`block ${s.className ?? ''}`}>{s.text}</motion.span>
-            </span>
+            <Fragment key={i}>
+              <span className="block overflow-hidden pb-[0.1em] -mb-[0.1em]">
+                <motion.span variants={line} className={`block ${s.className ?? ''}`}>{s.text}</motion.span>
+              </span>{' '}
+            </Fragment>
           ))}
         </motion.span>
       </Tag>
@@ -64,8 +64,7 @@ export default function TextReveal({ as: Tag = 'span', segments, mode = 'words',
   }
   return (
     <Tag id={id} className={className}>
-      <span className="sr-only">{full}</span>
-      <motion.span aria-hidden="true" variants={container} {...trigger}>
+      <motion.span variants={container} {...trigger}>
         {segs.map((s, si) => (
           <Fragment key={si}>
             {s.newLine && <br />}

@@ -6,7 +6,7 @@ import Footer from './Footer'
 import Aurora from '../ui/Aurora'
 import ScrollProgress from '../motion/ScrollProgress'
 import { destroySmoothScroll, initSmoothScroll, scrollToTarget } from '../../lib/smoothScroll'
-import { ScrollTrigger } from '@/lib/gsap'
+import { refreshScrollTriggers } from '@/lib/gsapLoader'
 import ClickSpark from '@/components/reactbits/ClickSpark'
 
 // Scrolls to #hash targets (waiting for lazily-rendered / transitioning pages) or to top on route change.
@@ -50,7 +50,7 @@ function AnimatedOutlet() {
         exit={{ opacity: 0, y: -10, filter: 'blur(8px)' }}
         transition={{ duration: 0.38, ease: [0.22, 1, 0.36, 1] }}
         // The new page has settled: re-measure GSAP ScrollTrigger start/end positions (pins, scrubs).
-        onAnimationComplete={() => ScrollTrigger.refresh()}
+        onAnimationComplete={refreshScrollTriggers}
       >
         {outlet}
       </motion.div>

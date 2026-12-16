@@ -1,4 +1,4 @@
-import { useId, useRef, useState } from 'react'
+import { useEffect, useId, useRef, useState } from 'react'
 import { AlertCircle, ArrowRight, CircleCheck, Loader2 } from 'lucide-react'
 import { serviceOptions } from '../../data/services'
 import { budgetOptions, isEmailServiceConfigured, looksPersonal, submitInquiry, validate } from '../../lib/contact'
@@ -33,7 +33,11 @@ function Field({ id, label, error, hint, optional, children }) {
 
 export default function ContactForm({ defaultService = '' }) {
   const uid = useId()
-  const [values, setValues] = useState({ ...initial, service: serviceOptions.includes(defaultService) ? defaultService : '' })
+  const [values, setValues] = useState(initial)
+  // Pre-select the service passed in the URL (?service=…) once it is known.
+  useEffect(() => {
+    if (serviceOptions.includes(defaultService)) setValues((v) => ({ ...v, service: defaultService }))
+  }, [defaultService])
   const [errors, setErrors] = useState({})
   const [touched, setTouched] = useState({})
   const [status, setStatus] = useState('idle') // idle | sending | sent | mailto | error

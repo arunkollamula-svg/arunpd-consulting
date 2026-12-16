@@ -1,6 +1,7 @@
 import { Link } from 'react-router'
 import { Mail, Phone } from 'lucide-react'
 import { site } from '../../config/site'
+import { regions } from '../../data/regions'
 import Container from '../ui/Container'
 import Logo from './Logo'
 import { LinkedInIcon, WhatsAppIcon } from '../icons/Brand'
@@ -23,6 +24,10 @@ const columns = [
       ['Sovereign Cloud', '/#cloud'],
       ['FinTech & Payments', '/#fintech'],
     ],
+  },
+  {
+    title: 'Regions',
+    links: regions.map((r) => [r.name, `/locations/${r.slug}`]),
   },
   {
     title: 'Explore',
@@ -66,7 +71,7 @@ export default function Footer() {
               ))}
             </div>
           </div>
-          <div className="grid grid-cols-2 gap-8 sm:grid-cols-3">
+          <div className="grid grid-cols-2 gap-8 sm:grid-cols-4">
             {columns.map((c) => (
               <nav key={c.title} aria-label={c.title}>
                 <h2 className="font-mono text-[0.7rem] uppercase tracking-[0.16em] text-fg-subtle">{c.title}</h2>

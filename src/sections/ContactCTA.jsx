@@ -1,4 +1,6 @@
+import { Link } from 'react-router'
 import { ArrowRight, Mail } from 'lucide-react'
+import { regions } from '../data/regions'
 import { site } from '../config/site'
 import Container from '../components/ui/Container'
 import Button from '../components/ui/Button'
@@ -42,6 +44,16 @@ export default function ContactCTA() {
               </Button>
             </Magnetic>
           </div>
+          <p className="mt-10 text-sm text-fg-subtle">
+            Working remotely with teams in{' '}
+            {regions.map((r, i) => (
+              <span key={r.slug}>
+                {i > 0 && (i === regions.length - 1 ? ' and ' : ', ')}
+                <Link to={`/locations/${r.slug}`} className="text-fg-muted underline decoration-white/20 underline-offset-4 transition-colors hover:text-fg">{r.name}</Link>
+              </span>
+            ))}
+            .
+          </p>
         </Reveal>
       </Container>
     </section>

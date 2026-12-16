@@ -2,7 +2,7 @@ import { Link } from 'react-router'
 
 export default function Logo() {
   return (
-    <Link to="/" className="group flex items-center gap-2.5" aria-label="ArunPD — home">
+    <Link to="/" className="group flex items-center gap-2.5">
       <span className="relative flex size-8 items-center justify-center rounded-lg border border-white/10 bg-ink-850">
         <svg viewBox="0 0 64 64" className="size-5" aria-hidden="true">
           <defs>

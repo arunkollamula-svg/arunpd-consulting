@@ -7,7 +7,7 @@ import Button from '../components/ui/Button'
 import NeuralCanvas from '../components/hero/NeuralCanvas'
 import AgentTrace from '../components/hero/AgentTrace'
 import Aurora from '../components/ui/Aurora'
-import SplitText from '@/components/reactbits/SplitText'
+import HeroTitle from '@/components/hero/HeroTitle'
 import ShinyText from '@/components/reactbits/ShinyText'
 import Magnetic from '../components/motion/Magnetic'
 import CountUp from '../components/motion/CountUp'
@@ -31,8 +31,8 @@ export default function Hero() {
   const fade = useTransform(scrollYProgress, [0, 0.75], [1, 0])
   const traceY = useTransform(scrollYProgress, [0, 1], [0, -190])
   const traceRotate = useTransform(scrollYProgress, [0, 1], [0, 8])
-  const item = (i) =>
-    reduce ? {} : { initial: { opacity: 0, y: 20 }, animate: { opacity: 1, y: 0 }, transition: { duration: 0.7, delay: 0.1 + i * 0.09, ease: [0.22, 1, 0.36, 1] } }
+  // Entrance stagger is pure CSS (.hero-rise), so the hero is visible before any JavaScript runs.
+  const rise = (i) => `${0.1 + i * 0.09}s`
 
   return (
     <section ref={ref} aria-labelledby="hero-title" className="relative isolate flex min-h-[100svh] items-center overflow-hidden pt-32 pb-20">
@@ -47,7 +47,7 @@ export default function Hero() {
 
       <Container>
         <motion.div style={reduce ? undefined : { y: textY, opacity: fade }}>
-        <motion.p {...item(0)} className="surface-glass inline-flex items-center gap-2.5 rounded-full px-3.5 py-1.5 text-xs text-fg-muted">
+        <motion.p className="hero-rise surface-glass inline-flex items-center gap-2.5 rounded-full px-3.5 py-1.5 text-xs text-fg-muted" style={{ animationDelay: rise(0) }}>
           <span className="relative flex size-2">
             <span className="absolute inline-flex size-full animate-ping rounded-full bg-emerald-400/60" />
             <span className="relative inline-flex size-2 rounded-full bg-emerald-400" />
@@ -55,45 +55,21 @@ export default function Hero() {
           <ShinyText text="Open to consulting engagements & senior Applied AI roles" color="#a3a9ba" shineColor="#ffffff" speed={2.6} delay={2.5} />
         </motion.p>
 
-        {/* React Bits SplitText (GSAP SplitText): characters blur in, then the gradient line rises. */}
-        <h1 id="hero-title" className="mt-7 text-[2.5rem] leading-[1.03] font-semibold tracking-[-0.04em] sm:text-6xl lg:text-7xl xl:text-[5.25rem]">
-          <SplitText
-            tag="span"
-            text="Engineering Intelligence."
-            splitType="chars"
-            effect="blur"
-            delay={22}
-            duration={0.9}
-            trigger="load"
-            textAlign="left"
-            className="block text-fg"
-          />{' '}
-          <SplitText
-            tag="span"
-            text="Building Autonomous Futures."
-            splitType="lines"
-            from={{ opacity: 0, yPercent: 60, filter: 'blur(10px)' }}
-            to={{ opacity: 1, yPercent: 0, filter: 'blur(0px)', delay: 0.55 }}
-            duration={1.1}
-            trigger="load"
-            textAlign="left"
-            className="split-gradient block pb-[0.1em]"
-          />
-        </h1>
+        <HeroTitle />
         </motion.div>
 
         <motion.div style={reduce ? undefined : { opacity: fade }} className="mt-10 grid items-start gap-14 lg:grid-cols-[1.15fr_1fr] lg:gap-16">
           <div>
-            <motion.p {...item(3)} className="font-mono text-[0.78rem] tracking-wide text-electric-300/90 sm:text-sm">
+            <motion.p className="hero-rise font-mono text-[0.78rem] tracking-wide text-electric-300/90 sm:text-sm" style={{ animationDelay: rise(3) }}>
               {site.person.positioning.join('  |  ')}
             </motion.p>
 
-            <motion.p {...item(4)} className="mt-5 max-w-xl text-lg leading-relaxed text-fg-muted">
+            <motion.p className="hero-rise mt-5 max-w-xl text-lg leading-relaxed text-fg-muted" style={{ animationDelay: rise(4) }}>
               I design and develop intelligent AI systems, autonomous agents, enterprise RAG applications, and sovereign cloud
               solutions that solve real-world business challenges.
             </motion.p>
 
-            <motion.div {...item(5)} className="mt-9 flex flex-col gap-3 sm:flex-row">
+            <motion.div className="hero-rise mt-9 flex flex-col gap-3 sm:flex-row" style={{ animationDelay: rise(5) }}>
               <Magnetic>
                 <Button to="/contact" size="lg" className="w-full sm:w-auto">
                   Let&apos;s Build Your AI Solution
@@ -105,7 +81,7 @@ export default function Hero() {
               </Magnetic>
             </motion.div>
 
-            <motion.dl {...item(6)} className="mt-12 grid max-w-xl grid-cols-3 gap-6 border-t border-white/[0.07] pt-8">
+            <motion.dl className="hero-rise mt-12 grid max-w-xl grid-cols-3 gap-6 border-t border-white/[0.07] pt-8" style={{ animationDelay: rise(6) }}>
               {facts.map((f) => (
                 <div key={f.label}>
                   <dt className="sr-only">{f.label}</dt>

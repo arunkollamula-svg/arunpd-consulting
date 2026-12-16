@@ -1,3 +1,4 @@
+import { useEffect, useState } from 'react'
 import { useSearchParams } from 'react-router'
 import { ArrowUpRight, Globe, Mail, Phone } from 'lucide-react'
 import { site } from '../config/site'
@@ -12,7 +13,11 @@ import { LinkedInIcon, WhatsAppIcon } from '../components/icons/Brand'
 export default function Contact() {
   const [params] = useSearchParams()
   const { contact, person } = site
-  const project = getProject(params.get('project') ?? '')
+  // The page is pre-rendered without a query string, so read ?project / ?service only after hydration.
+  const [mounted, setMounted] = useState(false)
+  useEffect(() => setMounted(true), [])
+  const project = mounted ? getProject(params.get('project') ?? '') : null
+  const service = mounted ? params.get('service') ?? '' : ''
 
   const channels = [
     { Icon: Mail, label: 'Email', value: contact.email, href: `mailto:${contact.email}`, cta: 'Send an email' },
@@ -82,7 +87,7 @@ export default function Contact() {
               <p className="mt-2 text-sm text-fg-muted">Regarding: <span className="text-electric-300">{project.title}</span></p>
             )}
             <div className="mt-8">
-              <ContactForm defaultService={params.get('service') ?? ''} />
+              <ContactForm defaultService={service} />
             </div>
           </Reveal>
         </Container>

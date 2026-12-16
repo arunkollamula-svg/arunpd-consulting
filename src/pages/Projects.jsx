@@ -22,6 +22,7 @@ export default function Projects() {
         <div aria-hidden="true" className="grid-bg absolute inset-x-0 top-0 h-[480px]" />
         <Container className="relative">
           <SectionHeading
+            level={1}
             id="projects-page-title"
             eyebrow="Projects"
             title="AI systems, prototypes and architectures."
