@@ -17,7 +17,7 @@ export default function Logo() {
       </span>
       <span className="flex flex-col leading-none">
         <span className="text-[0.95rem] font-semibold tracking-tight text-fg">Arun PD</span>
-        <span className="mt-1 hidden font-mono text-[0.6rem] uppercase tracking-[0.16em] text-fg-subtle sm:block">Applied AI · Sovereign Cloud</span>
+        <span className="mt-1 hidden font-mono text-[0.6rem] uppercase tracking-[0.16em] text-fg-subtle sm:block lg:hidden xl:block">Applied AI · Sovereign Cloud</span>
       </span>
     </Link>
   )
