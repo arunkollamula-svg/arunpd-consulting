@@ -18,7 +18,7 @@ export default function SectionHeading({ eyebrow, title, intro, align = 'left', 
         </Reveal>
       )}
       {animated ? (
-        <TextReveal as={H} id={id} segments={title} className={titleCls} delay={0.05} />
+        <TextReveal as={H} id={id} segments={title} className={titleCls} delay={0.05} onMount={level === 1} />
       ) : (
         <Reveal as={H} id={id} className={titleCls}>{title}</Reveal>
       )}

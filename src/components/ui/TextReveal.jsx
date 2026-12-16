@@ -8,11 +8,12 @@ const ease = [0.22, 1, 0.36, 1]
  * and screen readers read the heading exactly once.
  *
  * segments: string | Array<{ text, className?, newLine? }>
- * mode:     'words' — each word rises out of a blur (section headings)
- *           'lines' — each segment slides up from behind a mask (hero)
- * onMount:  animate immediately instead of when scrolled into view
+ * Each word rises out of a blur.
+ * onMount:  animate immediately (page titles). Uses a pure CSS animation, so the title is visible in the
+ *           pre-rendered HTML without waiting for JavaScript (it is usually the page's LCP element).
+ *           Otherwise the words animate with Motion when scrolled into view (section headings).
  */
-export default function TextReveal({ as: Tag = 'span', segments, mode = 'words', onMount = false, delay = 0, stagger, className = '', id }) {
+export default function TextReveal({ as: Tag = 'span', segments, onMount = false, delay = 0, stagger, className = '', id }) {
   const reduce = useReducedMotion()
   const segs = typeof segments === 'string' ? [{ text: segments }] : segments
 
@@ -29,34 +30,28 @@ export default function TextReveal({ as: Tag = 'span', segments, mode = 'words',
     )
   }
 
-  const trigger = onMount
-    ? { initial: 'hidden', animate: 'show' }
-    : { initial: 'hidden', whileInView: 'show', viewport: { once: true, margin: '-80px' } }
+  const each = stagger ?? 0.04
 
-  const container = {
-    hidden: {},
-    show: { transition: { staggerChildren: stagger ?? (mode === 'lines' ? 0.12 : 0.04), delayChildren: delay } },
-  }
-
-  if (mode === 'lines') {
-    const line = {
-      hidden: { y: '110%', opacity: 0, filter: 'blur(6px)' },
-      show: { y: '0%', opacity: 1, filter: 'blur(0px)', transition: { duration: 1, ease } },
-    }
+  if (onMount) {
+    let n = 0
     return (
       <Tag id={id} className={className}>
-        <motion.span className="block" variants={container} {...trigger}>
-          {segs.map((s, i) => (
-            <Fragment key={i}>
-              <span className="block overflow-hidden pb-[0.1em] -mb-[0.1em]">
-                <motion.span variants={line} className={`block ${s.className ?? ''}`}>{s.text}</motion.span>
-              </span>{' '}
-            </Fragment>
-          ))}
-        </motion.span>
+        {segs.map((s, si) => (
+          <Fragment key={si}>
+            {s.newLine && <br />}
+            {s.text.split(' ').map((w, wi) => (
+              <Fragment key={wi}>
+                <span className={`tr-word inline-block ${s.className ?? ''}`} style={{ animationDelay: `${(delay + n++ * each).toFixed(2)}s` }}>{w}</span>{' '}
+              </Fragment>
+            ))}
+          </Fragment>
+        ))}
       </Tag>
     )
   }
+
+  const trigger = { initial: 'hidden', whileInView: 'show', viewport: { once: true, margin: '-80px' } }
+  const container = { hidden: {}, show: { transition: { staggerChildren: each, delayChildren: delay } } }
 
   const word = {
     hidden: { opacity: 0, y: '0.4em', filter: 'blur(10px)' },

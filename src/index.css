@@ -285,10 +285,33 @@
   to { opacity: 1; transform: none; }
 }
 .hero-rise { animation: hero-rise 0.7s cubic-bezier(0.22, 1, 0.36, 1) both; }
+/* Phones: rise without fading, so the hero text is painted immediately (it is the LCP element there). */
+@keyframes hero-rise-m {
+  from { transform: translateY(14px); }
+  to { transform: none; }
+}
+@media (max-width: 1023px) {
+  .hero-rise { animation-name: hero-rise-m; }
+}
 .hero-line { animation: hero-in 0.85s cubic-bezier(0.22, 1, 0.36, 1) both; }
 .hero-line-2 { animation-delay: 0.22s; }
 @media (min-width: 1024px) and (hover: hover) and (pointer: fine) and (prefers-reduced-motion: no-preference) {
   .hero-line { animation: none; opacity: 0; }
+}
+
+/* Page titles (TextReveal onMount): CSS word reveal, visible in pre-rendered HTML before JS runs.
+   Phones rise without fading so the title counts as painted immediately (LCP). */
+@keyframes tr-in {
+  from { opacity: 0.01; transform: translateY(0.4em); filter: blur(10px); }
+  to { opacity: 1; transform: none; filter: none; }
+}
+@keyframes tr-in-m {
+  from { transform: translateY(0.3em); }
+  to { transform: none; }
+}
+.tr-word { animation: tr-in 0.75s cubic-bezier(0.22, 1, 0.36, 1) both; }
+@media (max-width: 1023px) {
+  .tr-word { animation-name: tr-in-m; }
 }
 
 /* React Bits SplitText on gradient text: each split line carries the gradient itself,

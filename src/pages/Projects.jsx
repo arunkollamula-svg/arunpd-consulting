@@ -42,7 +42,7 @@ export default function Projects() {
             ))}
           </div>
           <div className="mt-10 grid gap-5 md:grid-cols-2 lg:grid-cols-3">
-            {list.map((p, i) => <ProjectCard key={p.slug} project={p} delay={(i % 3) * 0.06} />)}
+            {list.map((p, i) => <ProjectCard headingLevel={2} key={p.slug} project={p} delay={(i % 3) * 0.06} />)}
           </div>
         </Container>
       </section>

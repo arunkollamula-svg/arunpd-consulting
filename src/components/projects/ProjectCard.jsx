@@ -4,7 +4,9 @@ import ProjectVisual from './ProjectVisual'
 import StatusBadge from './StatusBadge'
 import TiltReveal from '../motion/TiltReveal'
 
-export default function ProjectCard({ project, delay = 0, large = false }) {
+// headingLevel: 3 under a section h2 (home page), 2 directly under the page h1 (/projects).
+export default function ProjectCard({ project, delay = 0, large = false, headingLevel = 3 }) {
+  const H = `h${headingLevel}`
   return (
     <TiltReveal max={large ? 3 : 5} as="article" delay={delay} className={`surface group flex flex-col overflow-hidden transition-colors duration-300 hover:border-white/20 ${large ? 'lg:col-span-2' : ''}`}>
       <Link to={`/projects/${project.slug}`} className="flex flex-1 flex-col focus-visible:outline-offset-[-2px]">
@@ -15,7 +17,7 @@ export default function ProjectCard({ project, delay = 0, large = false }) {
         <div className="flex flex-1 flex-col p-6 sm:p-7">
           <p className="font-mono text-[0.7rem] uppercase tracking-[0.14em] text-fg-subtle">{project.domain}</p>
           <div className="mt-2 flex items-start justify-between gap-4">
-            <h3 className="text-xl font-semibold text-fg">{project.title}</h3>
+            <H className="text-xl font-semibold text-fg">{project.title}</H>
             <ArrowUpRight className="size-5 shrink-0 text-fg-subtle transition-all duration-300 group-hover:-translate-y-0.5 group-hover:translate-x-0.5 group-hover:text-electric-300" aria-hidden="true" />
           </div>
           <p className="mt-1 text-sm font-medium text-electric-300/90">{project.tagline}</p>
