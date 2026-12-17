@@ -446,3 +446,18 @@ html.lenis { scroll-behavior: auto !important; }
   .sv-step { animation: none !important; opacity: 0; }
   .sv-cell, .sv-ring, .sv-pulse, .sv-blink, .sv-caret { animation: none !important; }
 }
+/* Isometric cloud scene */
+.iso-bob { animation: iso-bob 3.2s ease-in-out infinite; }
+@keyframes iso-bob { 50% { transform: translateY(-5px); } }
+.iso-float { animation: iso-float 5s ease-in-out infinite; }
+@keyframes iso-float { 50% { transform: translateY(-6px); } }
+.iso-glow { animation: iso-glow 3s ease-in-out infinite; }
+@keyframes iso-glow { 50% { stroke-opacity: 0.35; } }
+.iso-rise { opacity: 0; animation: iso-rise 3s linear infinite; }
+@keyframes iso-rise { 0% { transform: translateY(0); opacity: 0; } 15% { opacity: 1; } 100% { transform: translateY(-70px); opacity: 0; } }
+.iso-orb { animation: iso-orb 8s ease-in-out infinite; }
+@keyframes iso-orb { 0%, 100% { transform: translate(0, 0); opacity: 0.9; } 50% { transform: translate(10px, -14px); opacity: 0.4; } }
+@media (prefers-reduced-motion: reduce) {
+  .iso-bob, .iso-float, .iso-glow, .iso-orb { animation: none !important; }
+  .iso-rise { animation: none !important; opacity: 0.6; }
+}

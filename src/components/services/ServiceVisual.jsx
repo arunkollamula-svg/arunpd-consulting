@@ -251,48 +251,6 @@ function Neural() {
   )
 }
 
-const hex = (cx, cy, r) => 'M' + Array.from({ length: 6 }, (_, i) => {
-  const a = (Math.PI / 3) * i + Math.PI / 6
-  return `${(cx + r * Math.cos(a)).toFixed(1)} ${(cy + r * Math.sin(a)).toFixed(1)}`
-}).join(' L') + 'Z'
-
-function CloudScene() {
-  const clusters = [{ x0: 28, cx: 117, l: 'cluster a' }, { x0: 234, cx: 323, l: 'cluster b' }]
-  const toA = 'M200 69 C200 90 117 88 117 132'
-  const toB = 'M240 69 C240 90 323 88 323 132'
-  const migrate = 'M100 295 C100 272 117 272 117 226'
-  const iac = 'M330 295 C330 272 323 272 323 226'
-  return (
-    <g>
-      {clusters.map((c) => (
-        <g key={c.l}>
-          <rect x={c.x0} y="100" width="178" height="150" rx="16" fill="rgba(34,211,238,0.04)" stroke="rgba(103,232,249,0.3)" />
-          <Label x={c.x0 + 12} y={116}>{c.l}</Label>
-          {[-47, 0, 47].map((dx) => [154, 204].map((y) => (
-            <g key={`${dx}${y}`}>
-              <path d={hex(c.cx + dx, y, 19)} fill="rgba(91,140,255,0.08)" stroke="rgba(122,162,255,0.55)" />
-              <path d={hex(c.cx + dx, y, 19)} fill="rgba(103,232,249,0.35)" className="sv-cell" style={{ animationDelay: `${((dx + 47) / 47 + (y - 154) / 25 + c.cx / 100) % 2.2}s` }} />
-            </g>
-          )))}
-        </g>
-      ))}
-      <Wire d={toA} />
-      <Wire d={toB} />
-      <Wire d={migrate} color="rgba(110,231,183,0.7)" />
-      <Wire d={iac} color="rgba(171,138,255,0.7)" />
-      <Box x={220} y={52} w={124} label="Load balancer" tone={3} glow />
-      <Box x={100} y={312} w={130} label="On-prem / legacy" />
-      <Box x={330} y={312} w={130} label="Terraform · CI/CD" tone={2} />
-      <Label x={126} y={280} fill="rgba(110,231,183,0.85)">migrate</Label>
-      <Label x={338} y={280} fill="rgba(203,181,255,0.85)">deploy</Label>
-      {[0, 1.1].map((at) => <Packet key={`a${at}`} d={toA} dur={2.2} at={at} color={PACKET[2]} />)}
-      {[0.5, 1.6].map((at) => <Packet key={`b${at}`} d={toB} dur={2.2} at={at} color={PACKET[0]} />)}
-      <Packet d={migrate} dur={2.8} color={PACKET[3]} />
-      <Packet d={iac} dur={2.8} at={1.4} color={PACKET[1]} />
-    </g>
-  )
-}
-
 function FinTech() {
   const main = 'M62 120 L384 120'
   const exc = 'M170 137 C170 200 150 214 150 251'
@@ -331,13 +289,85 @@ function FinTech() {
   )
 }
 
+
+/* Isometric neon server stack + cloud (cloud page). Original illustration. */
+function IsoCloud() {
+  const cx = 172, a = 70, b = 40, t = 14
+  const layers = Array.from({ length: 9 }, (_, i) => 92 + i * 22)
+  const top = layers[0]
+  const rh = (x, y, A, B) => `M${x} ${y - B} L${x + A} ${y} L${x} ${y + B} L${x - A} ${y}Z`
+  const n = 7
+  const cells = []
+  for (let u = 0; u < n; u++) for (let v = 0; v < n; v++) {
+    const x = cx + ((u - v) * a) / n, y = top - b + ((u + v + 1) * b) / n
+    cells.push([x, y, u, v])
+  }
+  const particles = Array.from({ length: 16 }, (_, i) => [130 + ((i * 37) % 86), 70 + ((i * 13) % 26), (i * 0.37) % 3, 2.4 + (i % 4) * 0.5])
+  const orbs = [[58, 120, 7], [92, 300, 9], [392, 60, 8], [404, 318, 6], [300, 30, 10]]
+  const cloud = "M262 318 h126 a30 30 0 0 0 2 -60 a40 40 0 0 0 -70 -24 a34 34 0 0 0 -60 18 a30 30 0 0 0 2 66z"
+  const term = Array.from({ length: 22 }, (_, i) => [6 + ((i * 7) % 10), 12 + i * 8, 30 + ((i * 29) % 46)])
+  return (
+    <g>
+      <rect width="440" height="360" fill="url(#iso-bg)" />
+      {/* neon floor strips */}
+      {[0, 10, 20].map((o) => <path key={o} d={`M-10 ${290 + o} L70 ${330 + o} L120 ${330 + o} L150 ${345 + o}`} fill="none" stroke="#67e8f9" strokeOpacity={0.75 - o / 40} strokeWidth="2" filter="url(#sv-glow)" />)}
+      <Packet d="M-10 290 L70 330 L120 330 L150 345" dur={3.2} color="#e0fbff" r={2.6} />
+      {/* platforms */}
+      <path d={rh(cx, 300, 100, 57)} fill="rgba(34,211,238,0.06)" stroke="#67e8f9" strokeWidth="1.6" strokeLinejoin="round" className="iso-glow" filter="url(#sv-glow)" />
+      <path d={rh(330, 322, 92, 36)} fill="rgba(34,211,238,0.05)" stroke="#67e8f9" strokeWidth="1.4" strokeLinejoin="round" className="iso-glow" style={{ animationDelay: "1.2s" }} filter="url(#sv-glow)" />
+      {/* terminal panel (skewed plane behind the stack) */}
+      <g transform="matrix(1 0.5 0 1 214 30)">
+        <defs><clipPath id="iso-term"><rect width="98" height="168" rx="3" /></clipPath></defs>
+        <rect width="98" height="168" rx="3" fill="rgba(8,30,60,0.75)" stroke="#5eead4" strokeOpacity="0.8" />
+        <rect width="98" height="9" fill="rgba(94,234,212,0.25)" />
+        <g clipPath="url(#iso-term)">
+          <g>
+            <animateTransform attributeName="transform" type="translate" from="0 0" to="0 -88" dur="6s" repeatCount="indefinite" />
+            {[0, 176].map((off) => term.map(([x, y, w], i) => <rect key={`${off}-${i}`} x={x} y={y + off / 2} width={w} height="2.6" fill="#7dd3fc" opacity={0.35 + (i % 3) * 0.2} />))}
+          </g>
+        </g>
+      </g>
+      {/* server stack: slabs bob in a wave */}
+      {[...layers].reverse().map((cy, ri) => {
+        const i = layers.length - 1 - ri
+        return (
+          <g key={cy} className="iso-bob" style={{ animationDelay: `${(i * 0.16).toFixed(2)}s` }}>
+            <path d={`M${cx - a} ${cy} L${cx} ${cy + b} L${cx} ${cy + b + t} L${cx - a} ${cy + t}Z`} fill="url(#iso-left)" stroke="url(#iso-left)" strokeWidth="6" strokeLinejoin="round" />
+            <path d={`M${cx} ${cy + b} L${cx + a} ${cy} L${cx + a} ${cy + t} L${cx} ${cy + b + t}Z`} fill="url(#iso-right)" stroke="url(#iso-right)" strokeWidth="6" strokeLinejoin="round" />
+            <path d={rh(cx, cy, a, b)} fill="url(#iso-top)" stroke="#bdf4ff" strokeWidth="6" strokeLinejoin="round" />
+            <path d={rh(cx, cy, a - 9, b - 5)} fill="none" stroke="#ffffff" strokeOpacity="0.55" strokeWidth="1.2" strokeLinejoin="round" />
+            {[0.72, 0.82, 0.92].map((sx) => <circle key={sx} cx={cx - a + sx * a} cy={cy + sx * b + t / 2 + 1} r="1.7" fill="#e0fbff" className="sv-blink" style={{ animationDelay: `${(i * 0.3 + sx).toFixed(2)}s` }} />)}
+            <path d={`M${cx + a * 0.12} ${cy + b * 0.88 + t / 2} L${cx + a * 0.72} ${cy + b * 0.28 + t / 2}`} stroke="#fdf4ff" strokeOpacity="0.7" strokeWidth="1.4" strokeLinecap="round" />
+          </g>
+        )
+      })}
+      {/* glowing pixel grid on the top slab */}
+      <g className="iso-bob" style={{ animationDelay: "0s" }}>
+        {cells.map(([x, y, u, v]) => (
+          <path key={`${u}-${v}`} d={rh(x, y, a / n - 1.2, b / n - 0.7)} fill={(u + v) % 3 ? "#38bdf8" : "#a78bfa"} className="sv-cell" style={{ animationDelay: `${(((u * 5 + v * 3) % 9) * 0.22).toFixed(2)}s` }} />
+        ))}
+      </g>
+      {/* particles rising from the stack */}
+      {particles.map(([x, y, d, dur], i) => <rect key={i} x={x} y={y} width="2.4" height="2.4" fill="#a5f3fc" className="iso-rise" style={{ animationDelay: `${d.toFixed(2)}s`, animationDuration: `${dur}s` }} />)}
+      {/* extruded cloud */}
+      <g className="iso-float">
+        {[4, 3, 2, 1].map((k) => <path key={k} d={cloud} transform={`translate(${-k * 4} ${-k * 3})`} fill={k > 2 ? "#6d28d9" : "#9333ea"} />)}
+        <path d={cloud} transform="translate(-2 -1.5)" fill="#22d3ee" opacity="0.9" />
+        <path d={cloud} fill="url(#iso-cloud)" />
+      </g>
+      {/* drifting light orbs */}
+      {orbs.map(([x, y, dur], i) => <circle key={i} cx={x} cy={y} r="3" fill="#cffafe" filter="url(#sv-glow)" className="iso-orb" style={{ animationDuration: `${dur}s`, animationDelay: `${-i * 1.3}s` }} />)}
+    </g>
+  )
+}
+
 const SCENES = {
   'ai-agents': { C: Agents, title: 'AGENTIC WORKFLOW' },
   rag: { C: Rag, title: 'RETRIEVAL-AUGMENTED GENERATION' },
   'generative-ai': { C: GenAI, title: 'LLM INFERENCE' },
   'sovereign-ai': { C: Sovereign, title: 'SOVEREIGN AI' },
   'ai-development': { C: Neural, title: 'MODEL DEVELOPMENT' },
-  cloud: { C: CloudScene, title: 'CLOUD PLATFORM' },
+  cloud: { C: IsoCloud, title: 'CLOUD PLATFORM' },
   fintech: { C: FinTech, title: 'PAYMENT FLOW' },
 }
 
@@ -380,6 +410,28 @@ export default function ServiceVisual({ variant, label, className = '' }) {
           <stop offset="0" stopColor="#5b8cff" stopOpacity="0.75" />
           <stop offset="1" stopColor="#a78bfa" stopOpacity="0.75" />
         </linearGradient>
+        <radialGradient id="iso-bg" cx="55%" cy="35%" r="80%">
+          <stop offset="0" stopColor="#13246b" />
+          <stop offset="0.6" stopColor="#0a1440" />
+          <stop offset="1" stopColor="#050a22" />
+        </radialGradient>
+        <linearGradient id="iso-left" x1="0" y1="0" x2="1" y2="1">
+          <stop offset="0" stopColor="#3ee3ff" />
+          <stop offset="1" stopColor="#4f6bff" />
+        </linearGradient>
+        <linearGradient id="iso-right" x1="0" y1="0" x2="1" y2="0">
+          <stop offset="0" stopColor="#8b5cf6" />
+          <stop offset="1" stopColor="#d946ef" />
+        </linearGradient>
+        <linearGradient id="iso-top" x1="0" y1="0" x2="1" y2="1">
+          <stop offset="0" stopColor="#a5f3fc" />
+          <stop offset="1" stopColor="#c4b5fd" />
+        </linearGradient>
+        <linearGradient id="iso-cloud" x1="0" y1="0" x2="1" y2="1">
+          <stop offset="0" stopColor="#a5f3fc" />
+          <stop offset="0.55" stopColor="#bae6fd" />
+          <stop offset="1" stopColor="#e879f9" />
+        </linearGradient>
         <filter id="sv-glow" x="-60%" y="-60%" width="220%" height="220%">
           <feGaussianBlur stdDeviation="2.6" result="b" />
           <feMerge>
@@ -390,9 +442,9 @@ export default function ServiceVisual({ variant, label, className = '' }) {
       </defs>
       <rect width="440" height="360" fill="url(#sv-bg)" />
       <rect width="440" height="360" fill="url(#sv-grid)" />
+      <Scene />
       <text x="22" y="22" fill="rgba(171,138,255,0.9)" fontSize="8.5" fontFamily={MONO} letterSpacing="1.6">{scene.title}</text>
       <text x="418" y="22" textAnchor="end" fill="rgba(201,207,221,0.45)" fontSize="8" fontFamily={MONO} letterSpacing="0.8">illustrative</text>
-      <Scene />
     </svg>
   )
 }
