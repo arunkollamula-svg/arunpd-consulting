@@ -21,14 +21,14 @@ import {
 const spring = { type: 'spring', stiffness: 380, damping: 32 }
 const ease = [0.22, 1, 0.36, 1]
 
-// Services mega menu: each entry jumps to its homepage section.
+// Services mega menu: each entry opens its /services/<page> landing page; `id` is the homepage section used by scroll-spy.
 const services = [
-  { id: 'ai-services', label: 'Applied AI & ML', short: 'Applied AI', desc: 'Custom models built around a measurable problem.', Icon: Brain, tint: 'from-electric-500/40 to-electric-400/10 text-electric-300' },
-  { id: 'agentic', label: 'Agentic AI', short: 'Agentic AI', desc: 'Agents that plan, use tools and act, safely.', Icon: Bot, tint: 'from-violet-500/40 to-violet-400/10 text-violet-300' },
-  { id: 'genai', label: 'Generative AI & RAG', short: 'GenAI & RAG', desc: 'LLM applications grounded in your knowledge.', Icon: Sparkles, tint: 'from-fuchsia-500/40 to-fuchsia-400/10 text-fuchsia-300' },
-  { id: 'sovereign-ai', label: 'Sovereign AI', short: 'Sovereign AI', desc: 'Private AI that stays under your control.', Icon: ShieldCheck, tint: 'from-emerald-500/40 to-emerald-400/10 text-emerald-300' },
-  { id: 'cloud', label: 'Cloud Engineering', short: 'Cloud', desc: 'Secure, resilient infrastructure and migration.', Icon: Cloud, tint: 'from-cyan-500/40 to-cyan-400/10 text-cyan-300' },
-  { id: 'fintech', label: 'FinTech & Payments', short: 'FinTech', desc: 'Payments expertise meets modern AI.', Icon: Landmark, tint: 'from-amber-500/40 to-amber-400/10 text-amber-300' },
+  { id: 'ai-services', page: 'ai-development', label: 'Applied AI & ML', short: 'Applied AI', desc: 'Custom models built around a measurable problem.', Icon: Brain, tint: 'from-electric-500/40 to-electric-400/10 text-electric-300' },
+  { id: 'agentic', page: 'ai-agents', label: 'Agentic AI', short: 'Agentic AI', desc: 'Agents that plan, use tools and act, safely.', Icon: Bot, tint: 'from-violet-500/40 to-violet-400/10 text-violet-300' },
+  { id: 'genai', page: 'rag', label: 'Generative AI & RAG', short: 'GenAI & RAG', desc: 'LLM applications grounded in your knowledge.', Icon: Sparkles, tint: 'from-fuchsia-500/40 to-fuchsia-400/10 text-fuchsia-300' },
+  { id: 'sovereign-ai', page: 'sovereign-ai', label: 'Sovereign AI', short: 'Sovereign AI', desc: 'Private AI that stays under your control.', Icon: ShieldCheck, tint: 'from-emerald-500/40 to-emerald-400/10 text-emerald-300' },
+  { id: 'cloud', page: 'cloud', label: 'Cloud Engineering', short: 'Cloud', desc: 'Secure, resilient infrastructure and migration.', Icon: Cloud, tint: 'from-cyan-500/40 to-cyan-400/10 text-cyan-300' },
+  { id: 'fintech', page: 'fintech', label: 'FinTech & Payments', short: 'FinTech', desc: 'Payments expertise meets modern AI.', Icon: Landmark, tint: 'from-amber-500/40 to-amber-400/10 text-amber-300' },
 ]
 const serviceIds = services.map((s) => s.id)
 const regionBlurb = {
@@ -114,7 +114,7 @@ export default function Navbar() {
 
   const top = [
     { id: 'about', label: 'About', href: '/#about', Icon: UserRound, active: current === 'about' },
-    { id: 'services', label: 'Services', Icon: Sparkles, active: serviceIds.includes(current) },
+    { id: 'services', label: 'Services', Icon: Sparkles, active: serviceIds.includes(current) || pathname.startsWith('/services') },
     { id: 'projects', label: 'Projects', href: '/projects', Icon: FolderKanban, active: pathname.startsWith('/projects') || current === 'projects' },
     { id: 'experience', label: 'Experience', href: '/#experience', Icon: Briefcase, active: current === 'experience' },
     { id: 'regions', label: 'Regions', Icon: Globe2, active: pathname.startsWith('/locations') },
@@ -171,11 +171,11 @@ export default function Navbar() {
                       <div className="grid grid-cols-[1fr_14rem] gap-3">
                         <ul className="grid grid-cols-2 gap-1">
                           {services.map((s, i) => {
-                            const on = current === s.id
+                            const on = current === s.id || pathname === `/services/${s.page}`
                             return (
                               <motion.li key={s.id} initial={{ opacity: 0, y: 8 }} animate={{ opacity: 1, y: 0 }} transition={{ delay: 0.03 * i, duration: 0.35, ease }}>
                                 <NavigationMenuLink asChild active={on} className={`group/s gap-3 p-3 hover:bg-white/[0.06] focus-visible:bg-white/[0.06] ${on ? 'bg-white/[0.07]' : ''}`}>
-                                  <Link to={`/#${s.id}`}>
+                                  <Link to={`/services/${s.page}`}>
                                     <IconTile Icon={s.Icon} tint={s.tint} className="size-10 transition-transform duration-300 group-hover/s:scale-110 group-hover/s:-rotate-6" />
                                     <span className="min-w-0">
                                       <span className="flex items-center gap-1 font-bold text-fg">
@@ -204,6 +204,9 @@ export default function Navbar() {
                           </p>
                           <NavigationMenuLink asChild className="relative mt-auto inline-flex items-center justify-center gap-1.5 rounded-full bg-white px-4 py-2 text-sm font-bold text-ink-950 transition-transform hover:scale-[1.03]">
                             <Link to="/contact">Start a project <ArrowRight className="size-3.5" aria-hidden="true" /></Link>
+                          </NavigationMenuLink>
+                          <NavigationMenuLink asChild className="relative mt-2 inline-flex items-center justify-center gap-1 rounded-full px-4 py-1.5 text-[0.82rem] font-semibold text-fg-muted transition-colors hover:text-white">
+                            <Link to="/services">All services <ArrowRight className="size-3.5" aria-hidden="true" /></Link>
                           </NavigationMenuLink>
                         </motion.div>
                       </div>
@@ -276,14 +279,17 @@ export default function Navbar() {
                 </ul>
 
                 <motion.div initial={{ opacity: 0, y: 12 }} animate={{ opacity: 1, y: 0 }} transition={{ delay: 0.25, duration: 0.45, ease }}>
-                  <p className="eyebrow mt-6 mb-2 px-1">Services</p>
+                  <div className="mt-6 mb-2 flex items-center justify-between px-1">
+                    <p className="eyebrow">Services</p>
+                    <Link to="/services" onClick={close} className="inline-flex items-center gap-1 text-xs font-semibold text-electric-300">All services <ArrowRight className="size-3" aria-hidden="true" /></Link>
+                  </div>
                   <ul className="grid grid-cols-2 gap-2">
                     {services.map((s) => {
-                      const on = current === s.id
+                      const on = current === s.id || pathname === `/services/${s.page}`
                       return (
                         <li key={s.id}>
                           <Link
-                            to={`/#${s.id}`}
+                            to={`/services/${s.page}`}
                             onClick={close}
                             aria-current={on ? 'page' : undefined}
                             className={`flex items-center gap-2.5 rounded-2xl border p-2.5 transition-colors ${on ? 'border-electric-400/50 bg-white/[0.07]' : 'border-white/[0.07] bg-white/[0.03] hover:border-white/20'}`}

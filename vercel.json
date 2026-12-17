@@ -12,13 +12,8 @@
       "permanent": true
     },
     {
-      "source": "/services",
-      "destination": "/#ai-services",
-      "permanent": true
-    },
-    {
       "source": "/solutions",
-      "destination": "/#ai-services",
+      "destination": "/services",
       "permanent": true
     },
     {

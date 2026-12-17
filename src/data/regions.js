@@ -18,22 +18,22 @@ export const regions = [
       {
         title: 'AI agents for real workflows',
         body: 'Multi-step agents that call your APIs and tools, with guardrails, audit logs and human approval where it matters.',
-        href: '/#agentic',
+        href: '/services/ai-agents',
       },
       {
         title: 'Enterprise RAG applications',
         body: 'Assistants that answer from your knowledge base with citations, permission-aware retrieval and built-in evaluation.',
-        href: '/#genai',
+        href: '/services/rag',
       },
       {
         title: 'Private LLM deployment',
         body: 'Open-weight models hosted in your own cloud account or VPC when data cannot leave your environment.',
-        href: '/#sovereign-ai',
+        href: '/services/sovereign-ai',
       },
       {
         title: 'Cloud architecture & migration',
         body: 'Well-architected AWS, Azure or GCP foundations and migrations planned around risk, cost and downtime.',
-        href: '/#cloud',
+        href: '/services/cloud',
       },
     ],
     considerations: [
@@ -74,22 +74,22 @@ export const regions = [
       {
         title: 'Sovereign AI & private LLMs',
         body: 'Models and data hosted in EU or UK regions, or on your own infrastructure, so sensitive data never leaves your control.',
-        href: '/#sovereign-ai',
+        href: '/services/sovereign-ai',
       },
       {
         title: 'Enterprise RAG with access control',
         body: 'Knowledge assistants that respect document permissions, cite their sources and log what was retrieved and why.',
-        href: '/#genai',
+        href: '/services/rag',
       },
       {
         title: 'AI agents with human oversight',
         body: 'Agents that automate multi-step work with approval steps, audit trails and clear limits on what they can do.',
-        href: '/#agentic',
+        href: '/services/ai-agents',
       },
       {
         title: 'Sovereign cloud & migration',
         body: 'Cloud architecture and migration planned around data residency, resilience and cost.',
-        href: '/#cloud',
+        href: '/services/cloud',
       },
     ],
     considerations: [
@@ -130,7 +130,7 @@ export const regions = [
       {
         title: 'In-country AI & private LLMs',
         body: 'Language models deployed in local cloud regions or on-premises, so national and customer data stays within borders.',
-        href: '/#sovereign-ai',
+        href: '/services/sovereign-ai',
       },
       {
         title: 'Islamic banking & FinTech AI',
@@ -140,12 +140,12 @@ export const regions = [
       {
         title: 'Enterprise RAG & AI agents',
         body: 'Knowledge assistants and agents grounded in your policies and documents, with citations and audit trails.',
-        href: '/#genai',
+        href: '/services/rag',
       },
       {
         title: 'Sovereign cloud & migration',
         body: 'Cloud architecture and migration designed for regional data-residency rules and regulated workloads.',
-        href: '/#cloud',
+        href: '/services/cloud',
       },
     ],
     considerations: [

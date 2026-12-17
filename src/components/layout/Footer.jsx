@@ -10,19 +10,19 @@ const columns = [
   {
     title: 'AI Services',
     links: [
-      ['Applied AI & ML', '/#ai-services'],
-      ['Agentic AI & Agents', '/#agentic'],
-      ['Generative AI & RAG', '/#genai'],
-      ['Sovereign AI', '/#sovereign-ai'],
+      ['AI Development & Consulting', '/services/ai-development'],
+      ['AI Agent Development', '/services/ai-agents'],
+      ['RAG Development', '/services/rag'],
+      ['Generative AI & LLMs', '/services/generative-ai'],
+      ['Sovereign AI & Private LLMs', '/services/sovereign-ai'],
     ],
   },
   {
     title: 'Cloud & FinTech',
     links: [
-      ['Cloud Architecture', '/#cloud'],
-      ['Cloud Migration', '/#cloud'],
-      ['Sovereign Cloud', '/#cloud'],
-      ['FinTech & Payments', '/#fintech'],
+      ['Cloud Architecture & Migration', '/services/cloud'],
+      ['FinTech & Payments', '/services/fintech'],
+      ['All services', '/services'],
     ],
   },
   {
