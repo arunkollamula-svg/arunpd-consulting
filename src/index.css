@@ -461,3 +461,12 @@ html.lenis { scroll-behavior: auto !important; }
   .iso-bob, .iso-float, .iso-glow, .iso-orb { animation: none !important; }
   .iso-rise { animation: none !important; opacity: 0.6; }
 }
+.iso-glow-fill { animation: iso-glow-fill 4s ease-in-out infinite; }
+@keyframes iso-glow-fill { 50% { opacity: 0.55; } }
+.iso-orbit { animation: pv-dash 1.2s linear infinite; }
+.iso-up { animation: iso-up 2s ease-in-out infinite; }
+@keyframes iso-up { 0% { transform: translateY(6px); opacity: 0; } 30%, 70% { opacity: 1; } 100% { transform: translateY(-8px); opacity: 0; } }
+@media (prefers-reduced-motion: reduce) {
+  .iso-glow-fill, .iso-orbit { animation: none !important; }
+  .iso-up { animation: none !important; opacity: 1; }
+}

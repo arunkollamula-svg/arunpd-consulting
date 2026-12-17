@@ -291,72 +291,125 @@ function FinTech() {
 
 
 /* Isometric neon server stack + cloud (cloud page). Original illustration. */
+const rh = (x, y, A, B) => `M${x} ${y - B} L${x + A} ${y} L${x} ${y + B} L${x - A} ${y}Z`
+
+function IsoCube({ x, y, w = 13, d = 15, tone = 'c', delay = 0 }) {
+  const h = w * 0.57
+  const [l, r, t] = tone === 'c' ? ['#22c7ee', '#2f6bff', '#a5f3fc'] : ['#7c3aed', '#c026d3', '#e9d5ff']
+  return (
+    <g className="iso-bob" style={{ animationDelay: `${delay}s`, animationDuration: '4.2s' }}>
+      <path d={`M${x - w} ${y} L${x} ${y + h} L${x} ${y + h + d} L${x - w} ${y + d}Z`} fill={l} />
+      <path d={`M${x} ${y + h} L${x + w} ${y} L${x + w} ${y + d} L${x} ${y + h + d}Z`} fill={r} />
+      <path d={rh(x, y, w, h)} fill={t} />
+      <path d={rh(x, y, w, h)} fill="none" stroke="#fff" strokeOpacity="0.7" strokeWidth="0.8" />
+    </g>
+  )
+}
+
 function IsoCloud() {
-  const cx = 172, a = 70, b = 40, t = 14
-  const layers = Array.from({ length: 9 }, (_, i) => 92 + i * 22)
+  const cx = 160, a = 64, b = 36, t = 13
+  const layers = Array.from({ length: 8 }, (_, i) => 104 + i * 21)
   const top = layers[0]
-  const rh = (x, y, A, B) => `M${x} ${y - B} L${x + A} ${y} L${x} ${y + B} L${x - A} ${y}Z`
   const n = 7
   const cells = []
-  for (let u = 0; u < n; u++) for (let v = 0; v < n; v++) {
-    const x = cx + ((u - v) * a) / n, y = top - b + ((u + v + 1) * b) / n
-    cells.push([x, y, u, v])
-  }
-  const particles = Array.from({ length: 16 }, (_, i) => [130 + ((i * 37) % 86), 70 + ((i * 13) % 26), (i * 0.37) % 3, 2.4 + (i % 4) * 0.5])
-  const orbs = [[58, 120, 7], [92, 300, 9], [392, 60, 8], [404, 318, 6], [300, 30, 10]]
-  const cloud = "M262 318 h126 a30 30 0 0 0 2 -60 a40 40 0 0 0 -70 -24 a34 34 0 0 0 -60 18 a30 30 0 0 0 2 66z"
-  const term = Array.from({ length: 22 }, (_, i) => [6 + ((i * 7) % 10), 12 + i * 8, 30 + ((i * 29) % 46)])
+  for (let u = 0; u < n; u++) for (let v = 0; v < n; v++) cells.push([cx + ((u - v) * a) / n, top - b + ((u + v + 1) * b) / n, u, v])
+  const particles = Array.from({ length: 18 }, (_, i) => [cx - 40 + ((i * 37) % 80), top - 22 + ((i * 13) % 24), (i * 0.41) % 3.2, 2.4 + (i % 4) * 0.5])
+  const orbs = [[44, 110, 7], [96, 330, 9], [402, 52, 8], [420, 300, 6], [290, 24, 10], [250, 340, 7]]
+  const cloud = 'M276 312 h118 a28 28 0 0 0 2 -56 a38 38 0 0 0 -66 -22 a32 32 0 0 0 -56 17 a28 28 0 0 0 2 61z'
+  const term = Array.from({ length: 22 }, (_, i) => [6 + ((i * 7) % 10), 16 + i * 8, 26 + ((i * 29) % 46)])
+  const stream = `M${cx + 20} ${top - 30} C 250 0, 360 120, 336 232`
+  const circuits = ['M60 300 L100 320 L150 320 L176 333', 'M240 296 L262 307 L300 307 L330 322', 'M20 262 L70 287']
   return (
     <g>
       <rect width="440" height="360" fill="url(#iso-bg)" />
-      {/* neon floor strips */}
-      {[0, 10, 20].map((o) => <path key={o} d={`M-10 ${290 + o} L70 ${330 + o} L120 ${330 + o} L150 ${345 + o}`} fill="none" stroke="#67e8f9" strokeOpacity={0.75 - o / 40} strokeWidth="2" filter="url(#sv-glow)" />)}
-      <Packet d="M-10 290 L70 330 L120 330 L150 345" dur={3.2} color="#e0fbff" r={2.6} />
+      {/* isometric floor grid, faded at the edges */}
+      <g mask="url(#iso-fade)" stroke="#5eead4" strokeOpacity="0.16" strokeWidth="0.8">
+        {Array.from({ length: 24 }, (_, k) => k * 34 - 300).map((o) => (
+          <g key={o}>
+            <line x1={o} y1={180} x2={o + 460} y2={410} />
+            <line x1={o + 460} y1={180} x2={o} y2={410} />
+          </g>
+        ))}
+      </g>
+      {/* halo behind the stack */}
+      <circle cx={cx} cy="190" r="150" fill="url(#iso-halo)" className="iso-glow-fill" />
+      {/* floor circuits with travelling pulses */}
+      {circuits.map((d, i) => (
+        <g key={d}>
+          <path d={d} fill="none" stroke="#67e8f9" strokeOpacity="0.7" strokeWidth="1.6" filter="url(#sv-glow)" />
+          <Packet d={d} dur={2.6 + i * 0.5} at={i * 0.7} color="#e0fbff" r={2.2} />
+        </g>
+      ))}
       {/* platforms */}
-      <path d={rh(cx, 300, 100, 57)} fill="rgba(34,211,238,0.06)" stroke="#67e8f9" strokeWidth="1.6" strokeLinejoin="round" className="iso-glow" filter="url(#sv-glow)" />
-      <path d={rh(330, 322, 92, 36)} fill="rgba(34,211,238,0.05)" stroke="#67e8f9" strokeWidth="1.4" strokeLinejoin="round" className="iso-glow" style={{ animationDelay: "1.2s" }} filter="url(#sv-glow)" />
-      {/* terminal panel (skewed plane behind the stack) */}
-      <g transform="matrix(1 0.5 0 1 214 30)">
-        <defs><clipPath id="iso-term"><rect width="98" height="168" rx="3" /></clipPath></defs>
-        <rect width="98" height="168" rx="3" fill="rgba(8,30,60,0.75)" stroke="#5eead4" strokeOpacity="0.8" />
-        <rect width="98" height="9" fill="rgba(94,234,212,0.25)" />
+      <path d={rh(cx, 300, 98, 56)} fill="rgba(34,211,238,0.07)" stroke="#67e8f9" strokeWidth="1.6" strokeLinejoin="round" className="iso-glow" filter="url(#sv-glow)" />
+      <path d={rh(cx, 300, 80, 46)} fill="none" stroke="#a78bfa" strokeOpacity="0.5" strokeDasharray="4 6" className="pv-flow" />
+      <path d={rh(334, 318, 92, 36)} fill="rgba(168,85,247,0.07)" stroke="#c084fc" strokeWidth="1.4" strokeLinejoin="round" className="iso-glow" style={{ animationDelay: '1.2s' }} filter="url(#sv-glow)" />
+      {/* terminal panel behind the stack */}
+      <g transform="matrix(1 0.5 0 1 206 28)">
+        <defs><clipPath id="iso-term"><rect y="11" width="100" height="160" /></clipPath></defs>
+        <rect width="100" height="172" rx="4" fill="rgba(6,24,56,0.85)" stroke="#5eead4" strokeOpacity="0.85" />
+        <rect width="100" height="11" rx="4" fill="rgba(94,234,212,0.22)" />
+        {[8, 15, 22].map((x, i) => <circle key={x} cx={x} cy="5.5" r="2" fill={['#fb7185', '#fbbf24', '#34d399'][i]} />)}
         <g clipPath="url(#iso-term)">
           <g>
             <animateTransform attributeName="transform" type="translate" from="0 0" to="0 -88" dur="6s" repeatCount="indefinite" />
-            {[0, 176].map((off) => term.map(([x, y, w], i) => <rect key={`${off}-${i}`} x={x} y={y + off / 2} width={w} height="2.6" fill="#7dd3fc" opacity={0.35 + (i % 3) * 0.2} />))}
+            {[0, 176].map((off) => term.map(([x, y, w], i) => <rect key={`${off}-${i}`} x={x} y={y + off / 2} width={w} height="2.6" rx="1" fill={i % 5 === 0 ? '#c4b5fd' : '#7dd3fc'} opacity={0.4 + (i % 3) * 0.2} />))}
           </g>
         </g>
+        <rect x="8" y="160" width="6" height="7" fill="#a5f3fc" className="sv-caret" />
       </g>
+      {/* light beam rising from the stack */}
+      <path d={`M${cx - 30} ${top - 10} L${cx - 14} 0 L${cx + 14} 0 L${cx + 30} ${top - 10}Z`} fill="url(#iso-beam)" className="iso-glow-fill" />
+      {/* orbit ring (back half) */}
+      <ellipse cx={cx} cy={top + 70} rx="104" ry="58" fill="none" stroke="#67e8f9" strokeOpacity="0.35" strokeWidth="1.2" strokeDasharray="2 7" className="iso-orbit" />
       {/* server stack: slabs bob in a wave */}
       {[...layers].reverse().map((cy, ri) => {
         const i = layers.length - 1 - ri
         return (
           <g key={cy} className="iso-bob" style={{ animationDelay: `${(i * 0.16).toFixed(2)}s` }}>
-            <path d={`M${cx - a} ${cy} L${cx} ${cy + b} L${cx} ${cy + b + t} L${cx - a} ${cy + t}Z`} fill="url(#iso-left)" stroke="url(#iso-left)" strokeWidth="6" strokeLinejoin="round" />
-            <path d={`M${cx} ${cy + b} L${cx + a} ${cy} L${cx + a} ${cy + t} L${cx} ${cy + b + t}Z`} fill="url(#iso-right)" stroke="url(#iso-right)" strokeWidth="6" strokeLinejoin="round" />
-            <path d={rh(cx, cy, a, b)} fill="url(#iso-top)" stroke="#bdf4ff" strokeWidth="6" strokeLinejoin="round" />
-            <path d={rh(cx, cy, a - 9, b - 5)} fill="none" stroke="#ffffff" strokeOpacity="0.55" strokeWidth="1.2" strokeLinejoin="round" />
-            {[0.72, 0.82, 0.92].map((sx) => <circle key={sx} cx={cx - a + sx * a} cy={cy + sx * b + t / 2 + 1} r="1.7" fill="#e0fbff" className="sv-blink" style={{ animationDelay: `${(i * 0.3 + sx).toFixed(2)}s` }} />)}
-            <path d={`M${cx + a * 0.12} ${cy + b * 0.88 + t / 2} L${cx + a * 0.72} ${cy + b * 0.28 + t / 2}`} stroke="#fdf4ff" strokeOpacity="0.7" strokeWidth="1.4" strokeLinecap="round" />
+            <path d={rh(cx, cy + t + 3, a, b)} fill="rgba(4,10,30,0.55)" />
+            <path d={`M${cx - a} ${cy} L${cx} ${cy + b} L${cx} ${cy + b + t} L${cx - a} ${cy + t}Z`} fill="url(#iso-left)" stroke="url(#iso-left)" strokeWidth="5" strokeLinejoin="round" />
+            <path d={`M${cx} ${cy + b} L${cx + a} ${cy} L${cx + a} ${cy + t} L${cx} ${cy + b + t}Z`} fill="url(#iso-right)" stroke="url(#iso-right)" strokeWidth="5" strokeLinejoin="round" />
+            <path d={rh(cx, cy, a, b)} fill="url(#iso-top)" stroke="#c7f6ff" strokeWidth="5" strokeLinejoin="round" />
+            <path d={`M${cx} ${cy + b + 2} L${cx} ${cy + b + t + 1}`} stroke="#ffffff" strokeOpacity="0.85" strokeWidth="1.4" />
+            <path d={rh(cx, cy, a - 9, b - 5)} fill="none" stroke="#ffffff" strokeOpacity="0.5" strokeWidth="1.1" strokeLinejoin="round" />
+            {[0.7, 0.8, 0.9].map((sx) => <circle key={sx} cx={cx - a + sx * a} cy={cy + sx * b + t / 2 + 1} r="1.6" fill="#ecfeff" className="sv-blink" style={{ animationDelay: `${(i * 0.3 + sx).toFixed(2)}s` }} />)}
+            <path d={`M${cx + a * 0.14} ${cy + b * 0.86 + t / 2} L${cx + a * 0.7} ${cy + b * 0.3 + t / 2}`} stroke="#fdf4ff" strokeOpacity="0.75" strokeWidth="1.3" strokeLinecap="round" />
           </g>
         )
       })}
       {/* glowing pixel grid on the top slab */}
-      <g className="iso-bob" style={{ animationDelay: "0s" }}>
+      <g className="iso-bob">
         {cells.map(([x, y, u, v]) => (
-          <path key={`${u}-${v}`} d={rh(x, y, a / n - 1.2, b / n - 0.7)} fill={(u + v) % 3 ? "#38bdf8" : "#a78bfa"} className="sv-cell" style={{ animationDelay: `${(((u * 5 + v * 3) % 9) * 0.22).toFixed(2)}s` }} />
+          <path key={`${u}-${v}`} d={rh(x, y, a / n - 1.2, b / n - 0.7)} fill={(u + v) % 3 ? '#38bdf8' : '#a78bfa'} className="sv-cell" style={{ animationDelay: `${(((u * 5 + v * 3) % 9) * 0.22).toFixed(2)}s` }} />
         ))}
       </g>
+      {/* orbit ring (front half) with a satellite */}
+      <path d={`M${cx - 104} ${top + 70} A104 58 0 0 0 ${cx + 104} ${top + 70}`} fill="none" stroke="#a78bfa" strokeOpacity="0.75" strokeWidth="1.5" filter="url(#sv-glow)" />
+      <Packet d={`M${cx - 104} ${top + 70} A104 58 0 0 0 ${cx + 104} ${top + 70} A104 58 0 0 0 ${cx - 104} ${top + 70}`} dur={7} color="#f0abfc" r={3.4} />
       {/* particles rising from the stack */}
-      {particles.map(([x, y, d, dur], i) => <rect key={i} x={x} y={y} width="2.4" height="2.4" fill="#a5f3fc" className="iso-rise" style={{ animationDelay: `${d.toFixed(2)}s`, animationDuration: `${dur}s` }} />)}
+      {particles.map(([x, y, d, dur], i) => <rect key={i} x={x} y={y} width="2.4" height="2.4" fill={i % 4 ? '#a5f3fc' : '#f0abfc'} className="iso-rise" style={{ animationDelay: `${d.toFixed(2)}s`, animationDuration: `${dur}s` }} />)}
+      {/* data stream from the stack into the cloud */}
+      <path d={stream} fill="none" stroke="url(#iso-stream)" strokeWidth="2" strokeDasharray="5 6" className="pv-flow" filter="url(#sv-glow)" />
+      {[0, 0.9, 1.8].map((at) => <Packet key={at} d={stream} dur={2.7} at={at} color="#f5d0fe" r={3} />)}
+      {/* floating containers */}
+      <IsoCube x={402} y={150} tone="v" delay={0.4} />
+      <IsoCube x={372} y={186} delay={1.1} />
+      <IsoCube x={414} y={210} w={10} d={11} delay={1.8} />
       {/* extruded cloud */}
       <g className="iso-float">
-        {[4, 3, 2, 1].map((k) => <path key={k} d={cloud} transform={`translate(${-k * 4} ${-k * 3})`} fill={k > 2 ? "#6d28d9" : "#9333ea"} />)}
-        <path d={cloud} transform="translate(-2 -1.5)" fill="#22d3ee" opacity="0.9" />
+        {[5, 4, 3, 2, 1].map((k) => <path key={k} d={cloud} transform={`translate(${-k * 3.4} ${-k * 2.6})`} fill={k > 3 ? '#5b21b6' : k > 1 ? '#7e22ce' : '#a21caf'} />)}
+        <path d={cloud} transform="translate(-1.6 -1.2)" fill="#67e8f9" />
         <path d={cloud} fill="url(#iso-cloud)" />
+        <path d={cloud} fill="url(#iso-cloud-shine)" />
+        <path d={cloud} fill="none" stroke="#ffffff" strokeOpacity="0.6" strokeWidth="1.2" />
+        {/* upload arrow */}
+        <g className="iso-up">
+          <path d="M335 298 v-26 M325 282 l10 -10 l10 10" fill="none" stroke="#6d28d9" strokeOpacity="0.85" strokeWidth="4" strokeLinecap="round" strokeLinejoin="round" />
+        </g>
       </g>
       {/* drifting light orbs */}
-      {orbs.map(([x, y, dur], i) => <circle key={i} cx={x} cy={y} r="3" fill="#cffafe" filter="url(#sv-glow)" className="iso-orb" style={{ animationDuration: `${dur}s`, animationDelay: `${-i * 1.3}s` }} />)}
+      {orbs.map(([x, y, dur], i) => <circle key={i} cx={x} cy={y} r="2.8" fill="#cffafe" filter="url(#sv-glow)" className="iso-orb" style={{ animationDuration: `${dur}s`, animationDelay: `${-i * 1.3}s` }} />)}
     </g>
   )
 }
@@ -432,6 +485,28 @@ export default function ServiceVisual({ variant, label, className = '' }) {
           <stop offset="0.55" stopColor="#bae6fd" />
           <stop offset="1" stopColor="#e879f9" />
         </linearGradient>
+        <radialGradient id="iso-halo">
+          <stop offset="0" stopColor="#38bdf8" stopOpacity="0.32" />
+          <stop offset="0.5" stopColor="#8b5cf6" stopOpacity="0.12" />
+          <stop offset="1" stopColor="#8b5cf6" stopOpacity="0" />
+        </radialGradient>
+        <linearGradient id="iso-beam" x1="0" y1="1" x2="0" y2="0">
+          <stop offset="0" stopColor="#a5f3fc" stopOpacity="0.45" />
+          <stop offset="1" stopColor="#a5f3fc" stopOpacity="0" />
+        </linearGradient>
+        <linearGradient id="iso-stream" x1="0" y1="0" x2="1" y2="1">
+          <stop offset="0" stopColor="#67e8f9" />
+          <stop offset="1" stopColor="#e879f9" />
+        </linearGradient>
+        <radialGradient id="iso-cloud-shine" cx="30%" cy="20%" r="60%">
+          <stop offset="0" stopColor="#ffffff" stopOpacity="0.55" />
+          <stop offset="1" stopColor="#ffffff" stopOpacity="0" />
+        </radialGradient>
+        <radialGradient id="iso-fade-g" cx="50%" cy="80%" r="60%">
+          <stop offset="0" stopColor="#fff" />
+          <stop offset="1" stopColor="#000" />
+        </radialGradient>
+        <mask id="iso-fade"><rect width="440" height="360" fill="url(#iso-fade-g)" /></mask>
         <filter id="sv-glow" x="-60%" y="-60%" width="220%" height="220%">
           <feGaussianBlur stdDeviation="2.6" result="b" />
           <feMerge>
