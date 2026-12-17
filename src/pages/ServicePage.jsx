@@ -13,6 +13,7 @@ import Reveal from '../components/ui/Reveal'
 import TextReveal from '../components/ui/TextReveal'
 import ProjectCard from '../components/projects/ProjectCard'
 import ServiceVisual from '../components/services/ServiceVisual'
+import Tilt3D from '../components/motion/Tilt3D'
 import NotFound from './NotFound'
 
 // Contact-form "Service Required" option to pre-select for each page.
@@ -101,9 +102,11 @@ export default function ServicePage() {
           </div>
           <div className="relative">
             <div aria-hidden="true" className="pointer-events-none absolute -inset-8 rounded-[2.5rem] bg-gradient-to-br from-electric-500/20 via-violet-500/15 to-cyan-400/10 blur-3xl" />
-            <div className="surface ai-panel relative overflow-hidden p-0">
-              <ServiceVisual variant={page.slug} label={`Illustrative animated diagram: ${page.label}`} />
-            </div>
+            <Tilt3D>
+              <div className="surface ai-panel relative overflow-hidden p-0">
+                <ServiceVisual variant={page.slug} label={`Illustrative animated diagram: ${page.label}`} />
+              </div>
+            </Tilt3D>
           </div>
         </Container>
       </section>

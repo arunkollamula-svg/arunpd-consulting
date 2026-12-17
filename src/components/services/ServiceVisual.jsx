@@ -291,6 +291,8 @@ function FinTech() {
 
 
 /* Isometric neon server stack + cloud (cloud page). Original illustration. */
+// Parallax: shift a layer by its depth using --px/--py (-1..1) set by the Tilt3D wrapper.
+const par = (d) => ({ transform: `translate(calc(var(--px, 0) * ${d}px), calc(var(--py, 0) * ${(d * 0.6).toFixed(1)}px))` })
 const rh = (x, y, A, B) => `M${x} ${y - B} L${x + A} ${y} L${x} ${y + B} L${x - A} ${y}Z`
 
 function IsoCube({ x, y, w = 13, d = 15, tone = 'c', delay = 0 }) {
@@ -323,6 +325,7 @@ function IsoCloud() {
     <g>
       <rect width="440" height="360" fill="url(#iso-bg)" />
       {/* isometric floor grid, faded at the edges */}
+      <g style={par(-6)}>
       <g mask="url(#iso-fade)" stroke="#5eead4" strokeOpacity="0.16" strokeWidth="0.8">
         {Array.from({ length: 24 }, (_, k) => k * 34 - 300).map((o) => (
           <g key={o}>
@@ -331,8 +334,9 @@ function IsoCloud() {
           </g>
         ))}
       </g>
+      </g>
       {/* halo behind the stack */}
-      <circle cx={cx} cy="190" r="150" fill="url(#iso-halo)" className="iso-glow-fill" />
+      <g style={par(-3)}><circle cx={cx} cy="190" r="150" fill="url(#iso-halo)" className="iso-glow-fill" /></g>
       {/* floor circuits with travelling pulses */}
       {circuits.map((d, i) => (
         <g key={d}>
@@ -345,6 +349,7 @@ function IsoCloud() {
       <path d={rh(cx, 300, 80, 46)} fill="none" stroke="#a78bfa" strokeOpacity="0.5" strokeDasharray="4 6" className="pv-flow" />
       <path d={rh(334, 318, 92, 36)} fill="rgba(168,85,247,0.07)" stroke="#c084fc" strokeWidth="1.4" strokeLinejoin="round" className="iso-glow" style={{ animationDelay: '1.2s' }} filter="url(#sv-glow)" />
       {/* terminal panel behind the stack */}
+      <g style={par(-4)}>
       <g transform="matrix(1 0.5 0 1 206 28)">
         <defs><clipPath id="iso-term"><rect y="11" width="100" height="160" /></clipPath></defs>
         <rect width="100" height="172" rx="4" fill="rgba(6,24,56,0.85)" stroke="#5eead4" strokeOpacity="0.85" />
@@ -358,6 +363,10 @@ function IsoCloud() {
         </g>
         <rect x="8" y="160" width="6" height="7" fill="#a5f3fc" className="sv-caret" />
       </g>
+      </g>
+      <g style={par(3)}>
+      {/* contact shadow under the stack */}
+      <ellipse cx={cx} cy="292" rx="78" ry="30" fill="#020617" opacity="0.55" filter="url(#iso-blur)" />
       {/* light beam rising from the stack */}
       <path d={`M${cx - 30} ${top - 10} L${cx - 14} 0 L${cx + 14} 0 L${cx + 30} ${top - 10}Z`} fill="url(#iso-beam)" className="iso-glow-fill" />
       {/* orbit ring (back half) */}
@@ -389,14 +398,21 @@ function IsoCloud() {
       <Packet d={`M${cx - 104} ${top + 70} A104 58 0 0 0 ${cx + 104} ${top + 70} A104 58 0 0 0 ${cx - 104} ${top + 70}`} dur={7} color="#f0abfc" r={3.4} />
       {/* particles rising from the stack */}
       {particles.map(([x, y, d, dur], i) => <rect key={i} x={x} y={y} width="2.4" height="2.4" fill={i % 4 ? '#a5f3fc' : '#f0abfc'} className="iso-rise" style={{ animationDelay: `${d.toFixed(2)}s`, animationDuration: `${dur}s` }} />)}
+      </g>
       {/* data stream from the stack into the cloud */}
+      <g style={par(5)}>
       <path d={stream} fill="none" stroke="url(#iso-stream)" strokeWidth="2" strokeDasharray="5 6" className="pv-flow" filter="url(#sv-glow)" />
       {[0, 0.9, 1.8].map((at) => <Packet key={at} d={stream} dur={2.7} at={at} color="#f5d0fe" r={3} />)}
+      </g>
       {/* floating containers */}
+      <g style={par(13)}>
       <IsoCube x={402} y={150} tone="v" delay={0.4} />
       <IsoCube x={372} y={186} delay={1.1} />
       <IsoCube x={414} y={210} w={10} d={11} delay={1.8} />
-      {/* extruded cloud */}
+      </g>
+      {/* extruded cloud with a shadow that breathes with it */}
+      <g style={par(9)}>
+      <ellipse cx="330" cy="326" rx="74" ry="15" fill="#020617" opacity="0.6" filter="url(#iso-blur)" className="iso-shadow" />
       <g className="iso-float">
         {[5, 4, 3, 2, 1].map((k) => <path key={k} d={cloud} transform={`translate(${-k * 3.4} ${-k * 2.6})`} fill={k > 3 ? '#5b21b6' : k > 1 ? '#7e22ce' : '#a21caf'} />)}
         <path d={cloud} transform="translate(-1.6 -1.2)" fill="#67e8f9" />
@@ -408,8 +424,17 @@ function IsoCloud() {
           <path d="M335 298 v-26 M325 282 l10 -10 l10 10" fill="none" stroke="#6d28d9" strokeOpacity="0.85" strokeWidth="4" strokeLinecap="round" strokeLinejoin="round" />
         </g>
       </g>
-      {/* drifting light orbs */}
-      {orbs.map(([x, y, dur], i) => <circle key={i} cx={x} cy={y} r="2.8" fill="#cffafe" filter="url(#sv-glow)" className="iso-orb" style={{ animationDuration: `${dur}s`, animationDelay: `${-i * 1.3}s` }} />)}
+      </g>
+      {/* drifting light orbs (mid depth) */}
+      <g style={par(16)}>
+        {orbs.map(([x, y, dur], i) => <circle key={i} cx={x} cy={y} r="2.8" fill="#cffafe" filter="url(#sv-glow)" className="iso-orb" style={{ animationDuration: `${dur}s`, animationDelay: `${-i * 1.3}s` }} />)}
+      </g>
+      {/* out-of-focus foreground bokeh: depth-of-field cue */}
+      <g style={par(26)}>
+        {[[26, 336, 14, "#67e8f9"], [420, 96, 11, "#e879f9"], [236, 352, 9, "#a78bfa"]].map(([x, y, r, c], i) => (
+          <circle key={i} cx={x} cy={y} r={r} fill={c} opacity="0.28" filter="url(#iso-bokeh)" className="iso-orb" style={{ animationDuration: `${9 + i * 2}s` }} />
+        ))}
+      </g>
     </g>
   )
 }
@@ -507,6 +532,8 @@ export default function ServiceVisual({ variant, label, className = '' }) {
           <stop offset="1" stopColor="#000" />
         </radialGradient>
         <mask id="iso-fade"><rect width="440" height="360" fill="url(#iso-fade-g)" /></mask>
+        <filter id="iso-blur" x="-30%" y="-80%" width="160%" height="260%"><feGaussianBlur stdDeviation="6" /></filter>
+        <filter id="iso-bokeh" x="-100%" y="-100%" width="300%" height="300%"><feGaussianBlur stdDeviation="3.5" /></filter>
         <filter id="sv-glow" x="-60%" y="-60%" width="220%" height="220%">
           <feGaussianBlur stdDeviation="2.6" result="b" />
           <feMerge>
