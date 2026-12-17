@@ -290,149 +290,249 @@ function FinTech() {
 }
 
 
-/* Isometric neon server stack + cloud (cloud page). Original illustration. */
+/* Isometric cloud-platform stack (cloud page). Original illustration. */
 // Parallax: shift a layer by its depth using --px/--py (-1..1) set by the Tilt3D wrapper.
 const par = (d) => ({ transform: `translate(calc(var(--px, 0) * ${d}px), calc(var(--py, 0) * ${(d * 0.6).toFixed(1)}px))` })
 const rh = (x, y, A, B) => `M${x} ${y - B} L${x + A} ${y} L${x} ${y + B} L${x - A} ${y}Z`
 
-function IsoCube({ x, y, w = 13, d = 15, tone = 'c', delay = 0 }) {
-  const h = w * 0.57
-  const [l, r, t] = tone === 'c' ? ['#22c7ee', '#2f6bff', '#a5f3fc'] : ['#7c3aed', '#c026d3', '#e9d5ff']
+const CX = 220, A = 104, B = 54, Y0 = 122
+// Face transforms: draw details in local coords (u across 0..A, v down 0..th); the matrix skews them onto the face.
+const leftM = (y) => `matrix(1 ${(B / A).toFixed(4)} 0 1 ${CX - A} ${y})`
+const rightM = (y) => `matrix(1 ${(-B / A).toFixed(4)} 0 1 ${CX} ${y + B})`
+const topM = (y) => `matrix(${A / 100} ${B / 100} ${-A / 100} ${B / 100} ${CX} ${y - B})`
+
+const waveBars = (th, seed) => {
+  let d = ''
+  for (let u = 1; u < A; u += 1.6) {
+    const peak = Math.pow(Math.sin(u * 0.19 + seed) * 0.5 + 0.5, 3)
+    const env = 0.55 + 0.45 * Math.sin(u * 0.055 + seed * 2)
+    const h = 2 + peak * env * (th - 7) + ((Math.round(u * 7) * 31 + seed * 17) % 5) * 0.5
+    d += `M${u.toFixed(1)} ${th - 2}V${(th - 2 - h).toFixed(1)}`
+  }
+  return d
+}
+
+function Face({ y, th, side, kind, children }) {
+  const dark = kind !== 'glass' && kind !== 'wave'
+  const fill = dark ? `url(#dc-${side})` : kind === 'wave' ? 'rgba(76,29,149,0.28)' : 'rgba(96,165,250,0.16)'
   return (
-    <g className="iso-bob" style={{ animationDelay: `${delay}s`, animationDuration: '4.2s' }}>
-      <path d={`M${x - w} ${y} L${x} ${y + h} L${x} ${y + h + d} L${x - w} ${y + d}Z`} fill={l} />
-      <path d={`M${x} ${y + h} L${x + w} ${y} L${x + w} ${y + d} L${x} ${y + h + d}Z`} fill={r} />
-      <path d={rh(x, y, w, h)} fill={t} />
-      <path d={rh(x, y, w, h)} fill="none" stroke="#fff" strokeOpacity="0.7" strokeWidth="0.8" />
+    <g transform={side === 'l' ? leftM(y) : rightM(y)}>
+      <rect width={A} height={th} fill={fill} stroke={dark ? 'rgba(125,211,252,0.55)' : '#93c5fd'} strokeOpacity={dark ? 1 : 0.85} strokeWidth="1" />
+      {children}
     </g>
   )
 }
 
-function IsoCloud() {
-  const cx = 160, a = 64, b = 36, t = 13
-  const layers = Array.from({ length: 8 }, (_, i) => 104 + i * 21)
-  const top = layers[0]
-  const n = 7
-  const cells = []
-  for (let u = 0; u < n; u++) for (let v = 0; v < n; v++) cells.push([cx + ((u - v) * a) / n, top - b + ((u + v + 1) * b) / n, u, v])
-  const particles = Array.from({ length: 18 }, (_, i) => [cx - 40 + ((i * 37) % 80), top - 22 + ((i * 13) % 24), (i * 0.41) % 3.2, 2.4 + (i % 4) * 0.5])
-  const orbs = [[44, 110, 7], [96, 330, 9], [402, 52, 8], [420, 300, 6], [290, 24, 10], [250, 340, 7]]
-  const cloud = 'M276 312 h118 a28 28 0 0 0 2 -56 a38 38 0 0 0 -66 -22 a32 32 0 0 0 -56 17 a28 28 0 0 0 2 61z'
-  const term = Array.from({ length: 22 }, (_, i) => [6 + ((i * 7) % 10), 16 + i * 8, 26 + ((i * 29) % 46)])
-  const stream = `M${cx + 20} ${top - 30} C 250 0, 360 120, 336 232`
-  const circuits = ['M60 300 L100 320 L150 320 L176 333', 'M240 296 L262 307 L300 307 L330 322', 'M20 262 L70 287']
-  return (
-    <g>
-      <rect width="440" height="360" fill="url(#iso-bg)" />
-      {/* isometric floor grid, faded at the edges */}
-      <g style={par(-6)}>
-      <g mask="url(#iso-fade)" stroke="#5eead4" strokeOpacity="0.16" strokeWidth="0.8">
-        {Array.from({ length: 24 }, (_, k) => k * 34 - 300).map((o) => (
-          <g key={o}>
-            <line x1={o} y1={180} x2={o + 460} y2={410} />
-            <line x1={o + 460} y1={180} x2={o} y2={410} />
+function TierDetails({ kind, th, side }) {
+  if (kind === 'nodes') {
+    return (
+      <g>
+        <line x1="0" y1={th / 2} x2={A} y2={th / 2} stroke="#38bdf8" strokeOpacity="0.75" />
+        {[22, 66].map((u) => (
+          <g key={u}>
+            <rect x={u - 8} y={th / 2 - 7} width="16" height="14" rx="3" fill="#1e3a8a" stroke="#7dd3fc" />
+            <circle cx={u} cy={th / 2} r="1.6" fill="#bae6fd" className="sv-blink" style={{ animationDelay: `${u / 40}s` }} />
+          </g>
+        ))}
+        <circle r="2.2" fill="#e0f2fe" filter="url(#sv-glow)">
+          <animateMotion path={`M0 ${th / 2} L${A} ${th / 2}`} dur="2.4s" begin={side === 'l' ? '0s' : '-1.2s'} repeatCount="indefinite" />
+        </circle>
+      </g>
+    )
+  }
+  if (kind === 'wave') {
+    const c = side === 'l' ? 'url(#dc-wave-l)' : 'url(#dc-wave-r)'
+    return (
+      <g>
+        {[0, 1, 2].map((k) => <line key={k} x1="0" x2={A} y1={7 + k * 8} y2={7 + k * 8} stroke="rgba(167,139,250,0.18)" />)}
+        <path d={waveBars(th, side === 'l' ? 1 : 4)} stroke={c} strokeWidth="1.1" className="dc-wave" filter="url(#sv-glow)" />
+        <path d={waveBars(th, side === 'l' ? 2.6 : 5.3)} stroke={c} strokeWidth="0.9" opacity="0.6" className="dc-wave dc-wave2" />
+      </g>
+    )
+  }
+  if (kind === 'boxes') {
+    return (
+      <g>
+        {[0, 1, 2, 3, 4].map((i) => (
+          <g key={i}>
+            <rect x={4 + i * 20} y="4" width="16" height={th - 8} rx="3" fill="#16306e" stroke="#60a5fa" />
+            <rect x={4 + i * 20} y="4" width="16" height={th - 8} rx="3" fill="#38bdf8" className="sv-cell" style={{ animationDelay: `${(i * 0.45 + (side === 'r' ? 1.1 : 0)).toFixed(2)}s` }} />
+            <rect x={9 + i * 20} y={th / 2 - 3} width="6" height="6" rx="1" fill="none" stroke="#bfdbfe" strokeWidth="0.8" />
           </g>
         ))}
       </g>
+    )
+  }
+  if (kind === 'rack') {
+    return (
+      <g>
+        {[0, 1, 2].map((i) => (
+          <g key={i}>
+            <rect x={3 + i * 34} y="3" width="30" height={th - 6} rx="2" fill="#070d22" stroke="rgba(96,165,250,0.5)" />
+            {[0, 1, 2].map((r) => <line key={r} x1={7 + i * 34} x2={29 + i * 34} y1={9 + r * 6} y2={9 + r * 6} stroke="rgba(148,163,184,0.25)" />)}
+            {[0, 1].map((l) => (
+              <rect key={l} x={8 + i * 34 + l * 6} y={th - 10} width="3.5" height="2" fill={(i + l) % 3 === 0 ? '#fbbf24' : '#22d3ee'} className="sv-blink" style={{ animationDelay: `${((i * 2 + l) * 0.33 + (side === 'r' ? 0.5 : 0)).toFixed(2)}s` }} />
+            ))}
+          </g>
+        ))}
       </g>
-      {/* halo behind the stack */}
-      <g style={par(-3)}><circle cx={cx} cy="190" r="150" fill="url(#iso-halo)" className="iso-glow-fill" /></g>
-      {/* floor circuits with travelling pulses */}
-      {circuits.map((d, i) => (
-        <g key={d}>
-          <path d={d} fill="none" stroke="#67e8f9" strokeOpacity="0.7" strokeWidth="1.6" filter="url(#sv-glow)" />
-          <Packet d={d} dur={2.6 + i * 0.5} at={i * 0.7} color="#e0fbff" r={2.2} />
+    )
+  }
+  return null
+}
+
+function EdgeCube({ x, y, w = 30, delay = 0 }) {
+  const h = w * 0.55, d = w * 1.05
+  return (
+    <g className="iso-bob" style={{ animationDelay: `${delay}s`, animationDuration: '4.6s' }}>
+      <rect x={x - 6} y={y - 48} width="12" height="46" fill="url(#dc-beam)" className="iso-glow-fill" />
+      <path d={`M${x - w} ${y} L${x} ${y + h} L${x} ${y + h + d} L${x - w} ${y + d}Z`} fill="url(#dc-l)" stroke="rgba(125,211,252,0.5)" />
+      <path d={`M${x} ${y + h} L${x + w} ${y} L${x + w} ${y + d} L${x} ${y + h + d}Z`} fill="url(#dc-r)" stroke="rgba(125,211,252,0.5)" />
+      {[0, 1, 2].map((r) => (
+        <g key={r}>
+          <path d={`M${x - w + 5} ${y + 8 + r * 8} L${x - 5} ${y + h + 8 + r * 8 - (5 * h) / w}`} stroke="rgba(148,163,184,0.3)" />
+          <circle cx={x + 8 + r * 6} cy={y + h + 10 - ((8 + r * 6) * h) / w + r * 7} r="1.3" fill="#22d3ee" className="sv-blink" style={{ animationDelay: `${(r * 0.4 + delay).toFixed(2)}s` }} />
         </g>
       ))}
-      {/* platforms */}
-      <path d={rh(cx, 300, 98, 56)} fill="rgba(34,211,238,0.07)" stroke="#67e8f9" strokeWidth="1.6" strokeLinejoin="round" className="iso-glow" filter="url(#sv-glow)" />
-      <path d={rh(cx, 300, 80, 46)} fill="none" stroke="#a78bfa" strokeOpacity="0.5" strokeDasharray="4 6" className="pv-flow" />
-      <path d={rh(334, 318, 92, 36)} fill="rgba(168,85,247,0.07)" stroke="#c084fc" strokeWidth="1.4" strokeLinejoin="round" className="iso-glow" style={{ animationDelay: '1.2s' }} filter="url(#sv-glow)" />
-      {/* terminal panel behind the stack */}
-      <g style={par(-4)}>
-      <g transform="matrix(1 0.5 0 1 206 28)">
-        <defs><clipPath id="iso-term"><rect y="11" width="100" height="160" /></clipPath></defs>
-        <rect width="100" height="172" rx="4" fill="rgba(6,24,56,0.85)" stroke="#5eead4" strokeOpacity="0.85" />
-        <rect width="100" height="11" rx="4" fill="rgba(94,234,212,0.22)" />
-        {[8, 15, 22].map((x, i) => <circle key={x} cx={x} cy="5.5" r="2" fill={['#fb7185', '#fbbf24', '#34d399'][i]} />)}
-        <g clipPath="url(#iso-term)">
-          <g>
-            <animateTransform attributeName="transform" type="translate" from="0 0" to="0 -88" dur="6s" repeatCount="indefinite" />
-            {[0, 176].map((off) => term.map(([x, y, w], i) => <rect key={`${off}-${i}`} x={x} y={y + off / 2} width={w} height="2.6" rx="1" fill={i % 5 === 0 ? '#c4b5fd' : '#7dd3fc'} opacity={0.4 + (i % 3) * 0.2} />))}
-          </g>
+      <path d={rh(x, y, w, h)} fill="#0c1a40" stroke="#7dd3fc" strokeOpacity="0.7" />
+      <path d={rh(x, y, w * 0.4, h * 0.4)} fill="#7dd3fc" className="iso-glow-fill" filter="url(#sv-glow)" />
+    </g>
+  )
+}
+
+const ICON_STROKE = { fill: 'none', stroke: '#7dd3fc', strokeWidth: 1.3, strokeLinecap: 'round', strokeLinejoin: 'round' }
+
+function IsoCloud() {
+  const tiers = [
+    { kind: 'glass', th: 16, off: 0 },
+    { kind: 'nodes', th: 22, off: 20 },
+    { kind: 'wave', th: 30, off: 46 },
+    { kind: 'boxes', th: 22, off: 80 },
+    { kind: 'rack', th: 28, off: 106 },
+  ]
+  const YB = Y0 + 134 + 6
+  const leftIcons = [150, 200, 250]
+  const shields = [150, 200, 250]
+  const shield = (x, y) => `M${x} ${y - 13} L${x + 11} ${y - 8} V${y} C${x + 11} ${y + 8} ${x + 5} ${y + 12} ${x} ${y + 14} C${x - 5} ${y + 12} ${x - 11} ${y + 8} ${x - 11} ${y} V${y - 8}Z`
+  const cloud = 'M186 62 h68 a15 15 0 0 0 1 -30 a22 22 0 0 0 -39 -9 a18 18 0 0 0 -31 7 a15 15 0 0 0 1 32z'
+  const link = 'M96 334 Q220 366 344 334'
+  return (
+    <g>
+      <rect width="440" height="360" fill="url(#dc-bg)" />
+      {/* background frame */}
+      <g style={par(-6)}>
+        <rect x="58" y="70" width="324" height="200" rx="42" fill="none" stroke="#38bdf8" strokeOpacity="0.4" strokeDasharray="7 6" className="pv-flow" />
+        <rect x="80" y="88" width="280" height="190" rx="32" fill="rgba(30,64,175,0.06)" stroke="#60a5fa" strokeOpacity="0.18" />
+        <ellipse cx={CX} cy={YB + 14} rx="182" ry="60" fill="none" stroke="#38bdf8" strokeOpacity="0.28" strokeDasharray="3 6" />
+      </g>
+      {/* side links (drawn under the stack) */}
+      <g style={par(5)}>
+        {leftIcons.map((y, i) => {
+          const d = `M54 ${y} L132 ${y}`
+          return (
+            <g key={`l${y}`}>
+              <path d={d} stroke="#38bdf8" strokeOpacity="0.8" strokeWidth="1.3" filter="url(#sv-glow)" />
+              <circle cx="54" cy={y} r="2.5" fill="#7dd3fc" />
+              <Packet d={d} dur={1.8} at={i * 0.6} color="#e0f2fe" r={2.4} />
+            </g>
+          )
+        })}
+        {shields.map((y, i) => {
+          const d = `M308 ${y} L388 ${y}`
+          return (
+            <g key={`r${y}`}>
+              <path d={d} stroke="#38bdf8" strokeOpacity="0.8" strokeWidth="1.3" filter="url(#sv-glow)" />
+              <circle cx="388" cy={y} r="2.5" fill="#7dd3fc" />
+              <Packet d={d} dur={1.8} at={0.3 + i * 0.6} color="#e0f2fe" r={2.4} />
+            </g>
+          )
+        })}
+      </g>
+      {/* base platform */}
+      <g style={par(2)}>
+        <path d={`M${CX - 126} ${YB} L${CX} ${YB + 66} L${CX} ${YB + 75} L${CX - 126} ${YB + 9}Z`} fill="#081128" />
+        <path d={`M${CX} ${YB + 66} L${CX + 126} ${YB} L${CX + 126} ${YB + 9} L${CX} ${YB + 75}Z`} fill="#060d20" />
+        <path d={rh(CX, YB, 126, 66)} fill="#0b1638" stroke="#38bdf8" strokeWidth="1.4" className="iso-glow" filter="url(#sv-glow)" />
+        <path d={rh(CX, YB, 112, 58)} fill="none" stroke="#60a5fa" strokeOpacity="0.35" strokeDasharray="4 5" className="pv-flow" />
+        {/* tiers, bottom to top */}
+        {[...tiers].reverse().map((t) => {
+          const y = Y0 + t.off
+          return (
+            <g key={t.kind}>
+              <Face y={y} th={t.th} side="l" kind={t.kind}><TierDetails kind={t.kind} th={t.th} side="l" /></Face>
+              <Face y={y} th={t.th} side="r" kind={t.kind}><TierDetails kind={t.kind} th={t.th} side="r" /></Face>
+              <line x1={CX} y1={y + B} x2={CX} y2={y + B + t.th} stroke="#bae6fd" strokeOpacity="0.9" />
+            </g>
+          )
+        })}
+        {/* status check on the node tier's front corner */}
+        <g className="sv-pulse">
+          <circle cx={CX} cy={Y0 + 20 + B + 11} r="10" fill="#0b1638" stroke="#7dd3fc" strokeWidth="1.4" filter="url(#sv-glow)" />
+          <path d={`M${CX - 4.5} ${Y0 + 20 + B + 11} l3 3 l6 -6.5`} fill="none" stroke="#bae6fd" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round" />
         </g>
-        <rect x="8" y="160" width="6" height="7" fill="#a5f3fc" className="sv-caret" />
+        {/* glass top with circuit chip */}
+        <g transform={topM(Y0)}>
+          <rect width="100" height="100" fill="rgba(125,180,255,0.16)" stroke="#bfdbfe" strokeOpacity="0.9" />
+          <rect x="10" y="10" width="80" height="80" fill="rgba(30,64,175,0.25)" stroke="#93c5fd" strokeOpacity="0.5" />
+          {[30, 50, 70].map((g) => (
+            <g key={g} stroke="rgba(147,197,253,0.18)">
+              <line x1={g} y1="10" x2={g} y2="90" />
+              <line x1="10" y1={g} x2="90" y2={g} />
+            </g>
+          ))}
+          {[[24, 24], [76, 24], [24, 76], [76, 76]].map(([x, y]) => (
+            <g key={`${x}${y}`}>
+              <path d={`M${x} ${y} L${x} 50 L50 50`} fill="none" stroke="#60a5fa" strokeOpacity="0.7" />
+              <rect x={x - 6} y={y - 6} width="12" height="12" rx="2" fill="#1e3a8a" stroke="#93c5fd" />
+            </g>
+          ))}
+          <rect x="40" y="40" width="20" height="20" rx="3" fill="#0b1638" stroke="#bae6fd" />
+          <rect x="44" y="44" width="12" height="12" rx="2" fill="#7dd3fc" className="iso-glow-fill" filter="url(#sv-glow)" />
+        </g>
       </g>
-      </g>
-      <g style={par(3)}>
-      {/* contact shadow under the stack */}
-      <ellipse cx={cx} cy="292" rx="78" ry="30" fill="#020617" opacity="0.55" filter="url(#iso-blur)" />
-      {/* light beam rising from the stack */}
-      <path d={`M${cx - 30} ${top - 10} L${cx - 14} 0 L${cx + 14} 0 L${cx + 30} ${top - 10}Z`} fill="url(#iso-beam)" className="iso-glow-fill" />
-      {/* orbit ring (back half) */}
-      <ellipse cx={cx} cy={top + 70} rx="104" ry="58" fill="none" stroke="#67e8f9" strokeOpacity="0.35" strokeWidth="1.2" strokeDasharray="2 7" className="iso-orbit" />
-      {/* server stack: slabs bob in a wave */}
-      {[...layers].reverse().map((cy, ri) => {
-        const i = layers.length - 1 - ri
-        return (
-          <g key={cy} className="iso-bob" style={{ animationDelay: `${(i * 0.16).toFixed(2)}s` }}>
-            <path d={rh(cx, cy + t + 3, a, b)} fill="rgba(4,10,30,0.55)" />
-            <path d={`M${cx - a} ${cy} L${cx} ${cy + b} L${cx} ${cy + b + t} L${cx - a} ${cy + t}Z`} fill="url(#iso-left)" stroke="url(#iso-left)" strokeWidth="5" strokeLinejoin="round" />
-            <path d={`M${cx} ${cy + b} L${cx + a} ${cy} L${cx + a} ${cy + t} L${cx} ${cy + b + t}Z`} fill="url(#iso-right)" stroke="url(#iso-right)" strokeWidth="5" strokeLinejoin="round" />
-            <path d={rh(cx, cy, a, b)} fill="url(#iso-top)" stroke="#c7f6ff" strokeWidth="5" strokeLinejoin="round" />
-            <path d={`M${cx} ${cy + b + 2} L${cx} ${cy + b + t + 1}`} stroke="#ffffff" strokeOpacity="0.85" strokeWidth="1.4" />
-            <path d={rh(cx, cy, a - 9, b - 5)} fill="none" stroke="#ffffff" strokeOpacity="0.5" strokeWidth="1.1" strokeLinejoin="round" />
-            {[0.7, 0.8, 0.9].map((sx) => <circle key={sx} cx={cx - a + sx * a} cy={cy + sx * b + t / 2 + 1} r="1.6" fill="#ecfeff" className="sv-blink" style={{ animationDelay: `${(i * 0.3 + sx).toFixed(2)}s` }} />)}
-            <path d={`M${cx + a * 0.14} ${cy + b * 0.86 + t / 2} L${cx + a * 0.7} ${cy + b * 0.3 + t / 2}`} stroke="#fdf4ff" strokeOpacity="0.75" strokeWidth="1.3" strokeLinecap="round" />
+      {/* icons */}
+      <g style={par(7)}>
+        {leftIcons.map((y, i) => (
+          <g key={`ic${y}`}>
+            <circle cx="38" cy={y} r="16" fill="#0a1433" stroke="#38bdf8" strokeOpacity="0.85" filter="url(#sv-glow)" />
+            {i === 0 && (<g {...ICON_STROKE}><circle cx="38" cy={y} r="7" /><ellipse cx="38" cy={y} rx="3" ry="7" /><path d={`M31 ${y}h14`} /></g>)}
+            {i === 1 && (<g {...ICON_STROKE}><rect x="31" y={y - 6} width="14" height="10" rx="1.5" /><path d={`M35 ${y - 1}l2 2 l4 -4 M35 ${y + 7}h6`} /></g>)}
+            {i === 2 && (<g {...ICON_STROKE}><circle cx="38" cy={y - 3} r="3.5" /><path d={`M31.5 ${y + 7}a6.5 6 0 0 1 13 0`} /></g>)}
           </g>
-        )
-      })}
-      {/* glowing pixel grid on the top slab */}
-      <g className="iso-bob">
-        {cells.map(([x, y, u, v]) => (
-          <path key={`${u}-${v}`} d={rh(x, y, a / n - 1.2, b / n - 0.7)} fill={(u + v) % 3 ? '#38bdf8' : '#a78bfa'} className="sv-cell" style={{ animationDelay: `${(((u * 5 + v * 3) % 9) * 0.22).toFixed(2)}s` }} />
+        ))}
+        {shields.map((y, i) => (
+          <g key={`sh${y}`}>
+            <path d={shield(402, y)} fill="#0a1433" stroke="#5eead4" strokeWidth="1.5" filter="url(#sv-glow)" />
+            <path d={shield(402, y)} fill="rgba(94,234,212,0.35)" className="sv-step" style={{ animationDelay: `${i * 2}s` }} />
+            <path d={`M397 ${y} l3.5 3.5 l6 -6.5`} fill="none" stroke="#99f6e4" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round" />
+          </g>
         ))}
       </g>
-      {/* orbit ring (front half) with a satellite */}
-      <path d={`M${cx - 104} ${top + 70} A104 58 0 0 0 ${cx + 104} ${top + 70}`} fill="none" stroke="#a78bfa" strokeOpacity="0.75" strokeWidth="1.5" filter="url(#sv-glow)" />
-      <Packet d={`M${cx - 104} ${top + 70} A104 58 0 0 0 ${cx + 104} ${top + 70} A104 58 0 0 0 ${cx - 104} ${top + 70}`} dur={7} color="#f0abfc" r={3.4} />
-      {/* particles rising from the stack */}
-      {particles.map(([x, y, d, dur], i) => <rect key={i} x={x} y={y} width="2.4" height="2.4" fill={i % 4 ? '#a5f3fc' : '#f0abfc'} className="iso-rise" style={{ animationDelay: `${d.toFixed(2)}s`, animationDuration: `${dur}s` }} />)}
-      </g>
-      {/* data stream from the stack into the cloud */}
-      <g style={par(5)}>
-      <path d={stream} fill="none" stroke="url(#iso-stream)" strokeWidth="2" strokeDasharray="5 6" className="pv-flow" filter="url(#sv-glow)" />
-      {[0, 0.9, 1.8].map((at) => <Packet key={at} d={stream} dur={2.7} at={at} color="#f5d0fe" r={3} />)}
-      </g>
-      {/* floating containers */}
-      <g style={par(13)}>
-      <IsoCube x={402} y={150} tone="v" delay={0.4} />
-      <IsoCube x={372} y={186} delay={1.1} />
-      <IsoCube x={414} y={210} w={10} d={11} delay={1.8} />
-      </g>
-      {/* extruded cloud with a shadow that breathes with it */}
-      <g style={par(9)}>
-      <ellipse cx="330" cy="326" rx="74" ry="15" fill="#020617" opacity="0.6" filter="url(#iso-blur)" className="iso-shadow" />
-      <g className="iso-float">
-        {[5, 4, 3, 2, 1].map((k) => <path key={k} d={cloud} transform={`translate(${-k * 3.4} ${-k * 2.6})`} fill={k > 3 ? '#5b21b6' : k > 1 ? '#7e22ce' : '#a21caf'} />)}
-        <path d={cloud} transform="translate(-1.6 -1.2)" fill="#67e8f9" />
-        <path d={cloud} fill="url(#iso-cloud)" />
-        <path d={cloud} fill="url(#iso-cloud-shine)" />
-        <path d={cloud} fill="none" stroke="#ffffff" strokeOpacity="0.6" strokeWidth="1.2" />
-        {/* upload arrow */}
-        <g className="iso-up">
-          <path d="M335 298 v-26 M325 282 l10 -10 l10 10" fill="none" stroke="#6d28d9" strokeOpacity="0.85" strokeWidth="4" strokeLinecap="round" strokeLinejoin="round" />
+      {/* cloud, rings and beam */}
+      <g style={par(4)}>
+        {[[34, 9], [52, 14]].map(([rx, ry], i) => (
+          <ellipse key={rx} cx={CX} cy={Y0 - 44} rx={rx} ry={ry} fill="none" stroke="#7dd3fc" strokeOpacity={0.7 - i * 0.25} strokeDasharray="3 4" className="iso-orbit" />
+        ))}
+        <line x1={CX} y1="62" x2={CX} y2={Y0} stroke="url(#dc-beam-v)" strokeWidth="2" filter="url(#sv-glow)" />
+        <circle cx={CX} cy={Y0} r="3" fill="#e0f2fe" filter="url(#sv-glow)" className="sv-pulse" />
+        {[0, 0.8].map((at) => <Packet key={at} d={`M${CX} 62 L${CX} ${Y0}`} dur={1.6} at={at} color="#e0f2fe" r={2.4} />)}
+        <g className="iso-float">
+          <path d={cloud} fill="#60a5fa" opacity="0.35" filter="url(#iso-blur)" />
+          <path d={cloud} fill="url(#dc-cloud)" stroke="#bfdbfe" strokeOpacity="0.8" />
         </g>
       </g>
+      {/* edge nodes and links */}
+      <g style={par(11)}>
+        <path d={link} fill="none" stroke="#38bdf8" strokeOpacity="0.7" strokeDasharray="5 5" className="pv-flow" />
+        <Packet d={link} dur={3} color="#7dd3fc" />
+        <Packet d={link} dur={3} at={1.5} color="#c4b5fd" back />
+        <EdgeCube x={66} y={290} />
+        <EdgeCube x={374} y={290} delay={1.3} />
       </g>
-      {/* drifting light orbs (mid depth) */}
-      <g style={par(16)}>
-        {orbs.map(([x, y, dur], i) => <circle key={i} cx={x} cy={y} r="2.8" fill="#cffafe" filter="url(#sv-glow)" className="iso-orb" style={{ animationDuration: `${dur}s`, animationDelay: `${-i * 1.3}s` }} />)}
-      </g>
-      {/* out-of-focus foreground bokeh: depth-of-field cue */}
-      <g style={par(26)}>
-        {[[26, 336, 14, "#67e8f9"], [420, 96, 11, "#e879f9"], [236, 352, 9, "#a78bfa"]].map(([x, y, r, c], i) => (
-          <circle key={i} cx={x} cy={y} r={r} fill={c} opacity="0.28" filter="url(#iso-bokeh)" className="iso-orb" style={{ animationDuration: `${9 + i * 2}s` }} />
+      {/* out-of-focus foreground bokeh */}
+      <g style={par(24)}>
+        {[[18, 340, 13, '#38bdf8'], [426, 70, 10, '#818cf8'], [300, 352, 8, '#22d3ee']].map(([x, y, r, c], i) => (
+          <circle key={i} cx={x} cy={y} r={r} fill={c} opacity="0.25" filter="url(#iso-bokeh)" className="iso-orb" style={{ animationDuration: `${9 + i * 2}s` }} />
         ))}
       </g>
     </g>
@@ -532,6 +632,18 @@ export default function ServiceVisual({ variant, label, className = '' }) {
           <stop offset="1" stopColor="#000" />
         </radialGradient>
         <mask id="iso-fade"><rect width="440" height="360" fill="url(#iso-fade-g)" /></mask>
+        <radialGradient id="dc-bg" cx="50%" cy="42%" r="75%">
+          <stop offset="0" stopColor="#0d2154" />
+          <stop offset="0.6" stopColor="#071233" />
+          <stop offset="1" stopColor="#030817" />
+        </radialGradient>
+        <linearGradient id="dc-l" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stopColor="#15306e" /><stop offset="1" stopColor="#0b1a42" /></linearGradient>
+        <linearGradient id="dc-r" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stopColor="#0f2458" /><stop offset="1" stopColor="#081332" /></linearGradient>
+        <linearGradient id="dc-wave-l" x1="0" y1="1" x2="0" y2="0"><stop offset="0" stopColor="#6d28d9" /><stop offset="1" stopColor="#c4b5fd" /></linearGradient>
+        <linearGradient id="dc-wave-r" x1="0" y1="1" x2="0" y2="0"><stop offset="0" stopColor="#c2410c" /><stop offset="1" stopColor="#fdba74" /></linearGradient>
+        <linearGradient id="dc-beam" x1="0" y1="1" x2="0" y2="0"><stop offset="0" stopColor="#7dd3fc" stopOpacity="0.55" /><stop offset="1" stopColor="#7dd3fc" stopOpacity="0" /></linearGradient>
+        <linearGradient id="dc-beam-v" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stopColor="#bfdbfe" /><stop offset="1" stopColor="#38bdf8" /></linearGradient>
+        <linearGradient id="dc-cloud" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stopColor="#bfdbfe" /><stop offset="1" stopColor="#3b82f6" /></linearGradient>
         <filter id="iso-blur" x="-30%" y="-80%" width="160%" height="260%"><feGaussianBlur stdDeviation="6" /></filter>
         <filter id="iso-bokeh" x="-100%" y="-100%" width="300%" height="300%"><feGaussianBlur stdDeviation="3.5" /></filter>
         <filter id="sv-glow" x="-60%" y="-60%" width="220%" height="220%">
