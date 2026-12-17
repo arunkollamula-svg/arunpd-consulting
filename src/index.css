@@ -421,3 +421,28 @@ html.lenis { scroll-behavior: auto !important; }
 @media (prefers-reduced-motion: reduce) {
   .nav-content[data-state] { animation: none; }
 }
+
+/* ── Service page visuals (ServiceVisual.jsx) ──────────────────────────────── */
+.sv-ring, .sv-pulse { transform-box: fill-box; transform-origin: center; }
+.sv-ring { animation: sv-ring 2.8s ease-out infinite; }
+@keyframes sv-ring { 0% { transform: scale(0.7); opacity: 0.8; } 100% { transform: scale(1.7); opacity: 0; } }
+.sv-pulse { animation: sv-pulse 2.4s ease-in-out infinite; }
+@keyframes sv-pulse { 50% { transform: scale(1.25); opacity: 0.65; } }
+.sv-blink, .sv-caret { animation: sv-blink 1.6s steps(2, jump-none) infinite; }
+.sv-caret { animation-duration: 1s; }
+@keyframes sv-blink { 50% { opacity: 0.2; } }
+.sv-step { opacity: 0; animation: sv-step 6s ease-in-out infinite; }
+@keyframes sv-step { 0% { opacity: 0; } 4%, 24% { opacity: 1; } 32%, 100% { opacity: 0; } }
+.sv-token { opacity: 0; animation: sv-token 7s ease-out infinite; }
+@keyframes sv-token { 0% { opacity: 0; } 3%, 82% { opacity: 1; } 92%, 100% { opacity: 0; } }
+.sv-cell { opacity: 0.15; animation: sv-cell 2.2s ease-in-out infinite; }
+@keyframes sv-cell { 0%, 100% { opacity: 0.15; } 50% { opacity: 0.9; } }
+.sv-draw { stroke-dasharray: 420; stroke-dashoffset: 420; animation: sv-draw 5s ease-in-out infinite; }
+@keyframes sv-draw { 0% { stroke-dashoffset: 420; } 60%, 100% { stroke-dashoffset: 0; } }
+.sv-paused, .sv-paused * { animation-play-state: paused !important; }
+@media (prefers-reduced-motion: reduce) {
+  /* Show the settled state instead of the animation */
+  .sv-token, .sv-draw { animation: none !important; opacity: 1; stroke-dashoffset: 0; }
+  .sv-step { animation: none !important; opacity: 0; }
+  .sv-cell, .sv-ring, .sv-pulse, .sv-blink, .sv-caret { animation: none !important; }
+}

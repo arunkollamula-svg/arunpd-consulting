@@ -12,6 +12,7 @@ import Button from '../components/ui/Button'
 import Reveal from '../components/ui/Reveal'
 import TextReveal from '../components/ui/TextReveal'
 import ProjectCard from '../components/projects/ProjectCard'
+import ServiceVisual from '../components/services/ServiceVisual'
 import NotFound from './NotFound'
 
 // Contact-form "Service Required" option to pre-select for each page.
@@ -71,7 +72,8 @@ export default function ServicePage() {
 
       <section aria-labelledby="service-title" className="relative overflow-hidden pt-36 pb-16">
         <div aria-hidden="true" className="grid-bg absolute inset-x-0 top-0 h-[520px]" />
-        <Container className="relative">
+        <Container className="relative grid items-center gap-12 lg:grid-cols-[1.1fr_1fr] xl:gap-16">
+          <div>
           <nav aria-label="Breadcrumb" className="font-mono text-xs text-fg-subtle">
             <Link to="/" className="hover:text-fg">Home</Link> <span aria-hidden="true">/</span>{' '}
             <Link to="/services" className="hover:text-fg">Services</Link> <span aria-hidden="true">/</span> {page.label}
@@ -86,15 +88,22 @@ export default function ServicePage() {
             as="h1"
             id="service-title"
             onMount
-            className="mt-5 max-w-4xl text-4xl font-semibold leading-[1.05] sm:text-5xl lg:text-6xl"
+            className="mt-5 max-w-4xl text-4xl font-semibold leading-[1.05] sm:text-5xl xl:text-[3.6rem]"
             segments={page.title}
           />
-          <p className="mt-6 max-w-3xl text-lg leading-relaxed text-fg-muted">{page.intro}</p>
+          <p className="mt-6 max-w-2xl text-lg leading-relaxed text-fg-muted">{page.intro}</p>
           <div className="mt-9 flex flex-col gap-3 sm:flex-row">
             <Button to={contactHref} size="lg">
               Discuss your project <ArrowRight className="size-4 transition-transform group-hover:translate-x-0.5" aria-hidden="true" />
             </Button>
             <Button to="/projects" size="lg" variant="secondary">See projects</Button>
+          </div>
+          </div>
+          <div className="relative">
+            <div aria-hidden="true" className="pointer-events-none absolute -inset-8 rounded-[2.5rem] bg-gradient-to-br from-electric-500/20 via-violet-500/15 to-cyan-400/10 blur-3xl" />
+            <div className="surface ai-panel relative overflow-hidden p-0">
+              <ServiceVisual variant={page.slug} label={`Illustrative animated diagram: ${page.label}`} />
+            </div>
           </div>
         </Container>
       </section>
